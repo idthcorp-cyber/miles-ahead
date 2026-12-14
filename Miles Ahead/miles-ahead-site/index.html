@@ -329,11 +329,13 @@ b.fee-ok,b.fee-pay,b.fee-unk{font-size:inherit}
 @media(max-width:600px){.picker{padding:10px 8px 8px}.pill{min-height:36px;padding:4px 11px;font-size:13px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{grid-template-columns:auto minmax(0,1fr);padding:8px;gap:8px}.tile[aria-pressed=true]{padding:7px}.tile .ck{position:absolute;top:3px;left:3px;width:20px;height:20px;border-color:var(--card)}.tile[aria-pressed=false] .ck{display:none}.pills{flex-wrap:nowrap;overflow-x:auto;margin-inline:-8px;padding-inline:8px;scrollbar-width:none}.row{grid-template-columns:auto minmax(0,1fr) 104px}.bdg{width:50px;height:50px;font-size:13px;border-radius:12px}.tn{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.seg{transition:none}}
 /* page tabs and the card page */
-.vtabs{margin-top:14px;border-bottom:1px solid var(--rule)}
-.vtabs .wrap{display:flex;gap:4px}
-.vtab{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:-1px;border-bottom:3px solid transparent;text-decoration:none;color:var(--mute);font-weight:600;font-size:15.5px}
-.vtab:hover{color:var(--ink)}
-.vtab[aria-current=page]{color:var(--acc);border-bottom-color:var(--acc)}
+.vtabs{margin-top:18px;padding-bottom:16px}
+.vtabs .wrap{display:flex;gap:0}
+.vtab{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:2px solid var(--acc);background:var(--card);text-decoration:none;color:var(--acc);font-weight:600;font-size:16.5px;box-shadow:0 1px 3px rgba(30,60,60,.08)}
+.vtab:first-child{border-radius:12px 0 0 12px;border-right-width:1px}
+.vtab:last-child{border-radius:0 12px 12px 0;border-left-width:1px}
+.vtab:hover{background:var(--acc-soft)}
+.vtab[aria-current=page]{background:var(--acc);color:#fff}
 header.band{padding-bottom:0}
 body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 .cvgo{display:flex;flex-direction:column;gap:2px;margin-top:14px;padding:12px 16px;border:1px solid var(--edge);border-left:4px solid var(--acc);border-radius:10px;text-decoration:none;color:var(--ink);max-width:560px}
