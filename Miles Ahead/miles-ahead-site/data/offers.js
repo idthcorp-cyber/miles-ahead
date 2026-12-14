@@ -1,0 +1,344 @@
+/* Miles Ahead data file.
+   Everything that changes when promotions, card rates, fees or the award alert list change lives here,
+   so an update only touches this file. Loaded by index.html before the page script.
+   Each block keeps the same name and shape it had inside the page. */
+
+const CX='https://www.cathaypacific.com/cx/en_HK/offers/current/2026_yearendbonusmiles.html';
+
+const YE=['moneyback','shopback','esso','mylink','hkmkt','dg','soundwill','hkphil','shell','twist','wyt','studioa','dorsett','towngas','marriott','hilton','ihg','hyatt','shangrila','langham','accor','wharf'];
+
+/* offers to use at the destination */
+const YE_SRC='https://www.cathaypacific.com/content/dam/focal-point/cx/holidays/yearend_2026/2026_yearendbonusmiles_tnc_en.pdf';
+
+const PR=[
+ {id:'ye10',by:'am',big:'+10%',title:'Year-end bonus on hotel, shopping and other partners',detail:'Register first, then convert points or earn miles with eligible partners. Up to 3,000 bonus miles per person, credited by 31 Mar 2027. Bank card points, MSIG and Blue Cross don’t count.',start:'2026-11-09',end:'2027-01-04',reg:1,parts:YE,src:'https://www.cathaypacific.com/content/dam/focal-point/cx/holidays/yearend_2026/2026_yearendbonusmiles_tnc_en.pdf',srcN:'Terms',link:CX,linkN:'Register on Cathay'},
+ {id:'slc',by:'p',big:'1 → 1.3',parts:['shangrila'],title:'Shangri-La Circle conversions',detail:'30% more miles than usual when you convert by 31 Dec 2026.',end:'2026-12-31',src:CX,srcN:'Cathay',calc:x=>x>=1000?Math.floor(x*1.3):0},
+ {id:'hy',by:'p',big:'2.5 → 1.3',parts:['hyatt'],title:'World of Hyatt conversions',detail:'30% more miles than usual during Cathay’s year-end campaign.',end:'2027-01-04',src:CX,srcN:'Cathay',calc:x=>x>=5000?Math.floor(x/1250)*650:0},
+ {id:'hil',by:'p',big:'10,000 → 2,000',parts:['hilton'],title:'Hilton Honors conversions',detail:'Double the usual miles during Cathay’s year-end campaign.',end:'2027-01-04',src:CX,srcN:'Cathay',calc:x=>Math.floor(x/10000)*2000},
+ {id:'sb',by:'p',big:'HK$1 → 8',parts:['shopback'],title:'ShopBack cashback',detail:'8 miles per HK$1 on single conversions of HK$1,000 or more (normally 7). The extra mile arrives within 2 months after the offer ends.',end:'2027-01-04',src:'https://www.cathaypacific.com/content/dam/focal-point/cx/holidays/yearend_2026/2026_yearendbonusmiles_shopback.pdf',srcN:'Terms',calc:x=>x>=1000?Math.floor(x)*8:0},
+ {id:'acc',by:'p',big:'+50% points',parts:['accor'],title:'Accor stays',detail:'50% bonus ALL points on a stay completed by 10 Jan 2027. Turn on auto-conversion so the points become miles.',end:'2027-01-10',src:CX,srcN:'Cathay'},
+ {id:'wh',by:'p',big:'1,500 miles',parts:['wharf'],title:'Marco Polo and Niccolo packages',detail:'Two-night “Stay & Unwind” (Marco Polo) or “Stay In Style” (Niccolo) packages earn 1,500 miles, plus up to 25% off with breakfast.',end:'2027-01-04',src:CX,srcN:'Cathay'},
+ {id:'msig_am',by:'p',big:'25% off + miles',parts:['msig','msig_car'],title:'MSIG travel insurance with your Cathay number',detail:'Buy MSIG travel insurance online and enter your Cathay membership number when you get a quote: 25% off the premium plus 1 mile for every HK$3 you pay. It can’t be used with a promo code or MSIG$ on the same policy, but the 25% off is usually worth more than the extra MSIG$ miles. Miles arrive 6–8 weeks after the month you apply.',src:'https://insure.msig.hk/Direct/en/travel-insurance',srcN:'MSIG',link:'https://insure.msig.hk/direct/en/promotion/promo-asiamiles',linkN:'How it works'},
+ {id:'chubb_ye',by:'p',big:'+3,000',parts:['cx_ins'],title:'Cathay annual travel insurance (Chubb)',detail:'20% off the first-year premium and 3,000 bonus miles on top of the usual miles. Buy on Chubb’s Cathay site with code YEAREND26 and your Cathay membership number. Bonus miles arrive 6–8 weeks after the usual miles.',start:'2026-11-11',end:'2026-12-20',src:'https://www.cathaypacific.com/content/dam/focal-point/cx/wellness/insurance/Chubb-26Q4-AMT-20off-EN.pdf',srcN:'Terms',link:'https://www.cathaypacific.com/cx/en_HK/offers/current/chubb_amt.html',linkN:'Cathay offer'},
+ {id:'em',by:'p',big:'HK$2 = 1 mile',parts:['hsbc_em'],title:'HSBC EveryMile overseas spending',detail:'As low as HK$2 per mile when you register and spend HK$12,000 or more overseas between 1 Oct and 31 Dec 2026.',end:'2026-12-31',src:'https://www.redhotoffers.hsbc.com.hk/en/latest-offers/everymile-spending-offer',srcN:'HSBC'}
+];
+
+const FEE={wlb:{k:'per5k',v:50,t:'HK$50 per 5,000 miles',src:'https://www.cmbwinglungbank.com/wlb_corporate/en/personal/credit-card/other-privileges-and-information/bonus-point-program/asia-miles-redemption.html'},ccb:{k:'maybe',t:'CCB charges a redemption fee',src:'https://www.asia.ccb.com/hongkong/personal/credit_cards/asia-miles-redemption-tnc.html'},ccb_p:{k:'maybe',t:'CCB charges a redemption fee',src:'https://www.asia.ccb.com/hongkong/personal/credit_cards/asia-miles-redemption-tnc.html'},
+ hsbc:{k:'none',t:'No fee',src:'https://www.redhotoffers.hsbc.com.hk/en/latest-offers/reward-plus-mileage/feature/redeem-miles'},
+ hsbc_em:{k:'none',t:'No fee',src:'https://www.redhotoffers.hsbc.com.hk/en/latest-offers/reward-plus-mileage/feature/redeem-miles'},
+ sc:{k:'flat',v:300,t:'HK$300 a conversion',src:'https://av.sc.com/hk/edm/sustainability/noc-360rewards/en/index2.html'},
+ citi_pm:{k:'none',t:'No fee',src:'https://www.citibank.com.hk/english/credit-cards/pdf/thankyou-rewards/points-transfer-redemption-tnc.pdf'},
+ citi_rw:{k:'flat',v:200,t:'HK$200 a conversion',src:'https://www.citibank.com.hk/english/credit-cards/pdf/thankyou-rewards/points-transfer-redemption-tnc.pdf'},
+ dbs_bw:{k:'none',t:'No fee',src:'https://www.dbs.com.hk/personal/support/card-redeem-asia-miles-with-new-dbs-dollar-conversion-rate.html'},
+ dbs:{k:'per5k',v:100,t:'HK$100 per 5,000 miles',src:'https://www.dbs.com.hk/i-bank/credit-cards/rewards/dbs-mileage'},
+ boc:{k:'maybe',t:'Free on Cheers cards; other BOC cards may charge',src:'https://www.moneyhero.com.hk/en/credit-card/products/boc-cheers-visa-signature-card'},
+ amex:{k:'maybe',t:'Free on Explorer and Platinum Credit; HK$300 on some cards',src:'https://www.americanexpress.com/en-hk/benefits/membership/'},
+ bea:{k:'unk',t:'Fee not published, ask BEA',src:'https://www.cathaypacific.com/cx/en_AE/our-partners/bea.html'},
+ bocom:{k:'unk',t:'Fee not published, ask BoCom',src:'https://www.cathaypacific.com/cx/en_AU/our-partners/bank-of-communications.html'},
+ shopback:{k:'none',t:'No fee',src:'https://support.shopback.com.hk/hc/en-gb/articles/50031581048595--ShopBack-HK-Cathay-Asia-Miles-Conversion-FAQ'}
+};
+
+const LOCAL=[
+ {id:'em_os',cc:'*',parts:['hsbc_em'],big:'HK$2 = 1 mile',title:'HSBC EveryMile overseas spending',detail:'As low as HK$2 per mile when you register and spend HK$12,000 or more overseas between 1 Oct and 31 Dec 2026.',end:'2026-12-31',src:'https://www.redhotoffers.hsbc.com.hk/en/latest-offers/everymile-spending-offer',srcN:'HSBC'},
+ {id:'citi_os',cc:'*',not:['CN','HK'],parts:['citi_pm'],big:'HK$3 = 1 mile',title:'Citi PremierMiles foreign-currency spending',detail:'HK$3 a mile once your total spending in a statement month reaches HK$20,000, otherwise HK$4. Spending in HK$, RMB or MOP doesn’t count as foreign currency.',src:'https://www.citibank.com.hk/english/credit-cards/premiermiles-cards',srcN:'Citibank'},
+ {id:'shilla',cc:'KR',parts:[],big:'Double miles',title:'Shilla Stay hotels in Korea',detail:'Twice the usual miles on eligible stays completed by 31 Dec 2026, per Cathay’s year-end offers.',end:'2026-12-31',src:'https://www.cathaypacific.com/cx/en_HK/offers/current/2026_yearendbonusmiles.html',srcN:'Cathay'},
+ {id:'sunfr',cc:'JP',near:['Sun Frontier Hotels'],parts:[],big:'10% off',title:'Sun Frontier Hotels in Japan',detail:'10% off eligible stays completed by 20 Mar 2027, and the stay earns miles.',end:'2027-03-20',src:'https://www.cathaypacific.com/cx/en_HK/offers/current/2026_yearendbonusmiles.html',srcN:'Cathay'},
+ {id:'jp_3x',cc:'JP',near:['RAYARD MIYASHITA PARK','LAZONA Kawasaki Plaza','DiverCity Tokyo Plaza','Mitsui Shopping Park LaLaport'],parts:[],big:'3X miles',title:'Mitsui malls in Japan',detail:'Three times the usual miles at RAYARD MIYASHITA PARK, LAZONA Kawasaki Plaza, DiverCity Tokyo Plaza and Mitsui Shopping Park LaLaport malls.',start:'2026-11-01',end:'2027-01-03',src:'https://www.cathaypacific.com/cx/en_HK/our-partners/travel-recommender/japan_miles_rewards.html',srcN:'Cathay'},
+ {id:'jp_2x',cc:'JP',at:[[35.03,136.73],[34.74,135.59],[35.65,140.04]],parts:[],big:'2X miles',title:'Three MITSUI OUTLET PARKs',detail:'Twice the usual miles at Jazz Dream Nagashima (Mie), Osaka Kadoma and Makuhari (Chiba).',start:'2026-11-01',end:'2027-01-31',src:'https://www.cathaypacific.com/cx/en_HK/our-partners/travel-recommender/japan_miles_rewards.html',srcN:'Cathay'},
+ {id:'ye_os',cc:['JP','KR','TW','CN','MY','TH','GB'],parts:[],big:'+10% miles',title:'Register for 10% bonus miles at partners',detail:'Register on Cathay’s year-end offer page, then earn at most of the partners listed below by 4 Jan 2027 for 10% extra miles, up to 3,000 bonus miles.',reg:1,start:'2026-11-09',end:'2027-01-04',src:'https://www.cathaypacific.com/cx/en_HK/offers/current/2026_yearendbonusmiles.html',srcN:'Cathay'},
+ {id:'cle_os',cc:['SG','GB'],parts:['cle'],big:'Card Linked Earn',title:'Earn miles by card at partner shops',detail:'Link up to 5 Visa or Mastercard cards to your Cathay account, then pay at participating shops and restaurants. Cathay runs Card Linked Earn in Singapore and the UK as well as Hong Kong and Macao.',src:'https://www.cathaypacific.com/cx/en_HK/membership/payment/card-linked.html',srcN:'Cathay'}
+];
+
+const MERCH={
+ JP:'BicCamera, Laox, Keio and Kintetsu department stores, LOTTE Duty Free Ginza, Mitsui Shopping Park LaLaport and Mitsui Outlet Park malls, DiverCity Tokyo Plaza, Rayard Miyashita Park, Haneda Airport Garden, Kabukiza theatre, and hotels such as Hotel JAL City, MIMARU, Okura, Hotel Chinzanso Tokyo and Sun Frontier.',
+ KR:'Shinsegae Duty Free, Hotel Lotte, Shilla Stay and LOTTE rent-a-car.',
+ TW:'7-ELEVEN OPENPOINT, Shin Kong Mitsukoshi, Mitsui Outlet Park (Linkou, Taichung Port, Tainan), Mitsui Shopping Park LaLaport (Taichung, Nangang), E-DA Outlet Mall, Taiwan Rakuten, and hotels such as Grand Hilai Taipei and The Howard Plaza Hotel Taipei.',
+ TH:'Siam Piwat Group’s malls in Bangkok, such as Siam Paragon and ICONSIAM.',
+ MY:'Mitsui Outlet Park KLIA Sepang and Mitsui Shopping Park LaLaport BBCC.',
+ CN:'Taikoo Li Qiantan in Shanghai, Taikoo Place Beijing, Shenzhen Yitian Holiday Plaza, Jinling Hotels & Resorts, and China Resources points.',
+ GB:'The Bicester Collection (Bicester Village) and Heathrow Rewards.',
+ FR:'La Vallée Village, part of The Bicester Collection.',ES:'Las Rozas Village and La Roca Village, part of The Bicester Collection.',IE:'Kildare Village, part of The Bicester Collection.',IT:'Fidenza Village, part of The Bicester Collection.',DE:'Wertheim Village and Ingolstadt Village, part of The Bicester Collection.',BE:'Maasmechelen Village, part of The Bicester Collection.'
+};
+
+/* ---- Which card to use: HK credit cards and the rates that matter for each kind of spending ----
+   c: online | shop (shops in HK) | dine | fun (entertainment) | over (in-store abroad, foreign currency)
+   r = cash or rebate %, m = HK$ per Asia Mile, cap = spend that earns the top rate per period, min = monthly spend the card needs,
+   tx = smallest single purchase, reg = register first, cc = only these countries, not = not these, share = cap shared across categories.
+   Rates come from comparison pages checked on CARDS_ASOF; banks change them often. */
+const CARDS_ASOF='7 Dec 2026';
+
+const CSRC={hkc:['https://www.hongkongcard.com/cards/category/overseas-spending','HongKongCard'],combo:['https://hkcashrebate.com/combo','HKCashRebate'],dine:['https://hkcashrebate.com/dining','HKCashRebate'],online:['https://hkcashrebate.com/online','HKCashRebate'],mrm:['https://www.mrmiles.hk/overseas-card/','MrMiles'],msc:['https://www.moneysmart.hk/zh-hk/credit-cards/citibank/air-miles','MoneySmart'],mso:['https://www.moneysmart.hk/zh-hk/credit-cards/online-shopping','MoneySmart'],msw:['https://www.moneysmart.hk/en/credit-cards/welcome-offer','MoneySmart'],mh:['https://www.moneyhero.com.hk/en/credit-card/comparison/cashback','MoneyHero'],
+ p_hsbc:['https://www.hongkongcard.com/cards/provider/hsbc','HongKongCard'],p_sc:['https://www.hongkongcard.com/cards/provider/scb','HongKongCard'],p_dbs:['https://www.hongkongcard.com/cards/provider/dbs','HongKongCard'],dbs_bae:['https://www.dbs.com.hk/iwov-resources/pdf/creditcards/DBS-Black-Card-Conversion-Rates.pdf','DBS'],dbs_cvp:['https://www.dbs.com.hk/personal/promotion/black-mc-cvp','DBS'],boc_cheers:['https://www.bochk.com/dam/boccreditcard/cheers_TnC_TC.pdf','BOC'],sim_w:['https://cdn.thesim.com/89_sim_World_Mastercard_Terms_and_Conditions_of_Cash_Back_TC_20260929_b984e85e01.pdf','sim'],sim_c:['https://cdn.thesim.com//88_sim_Credit_Card_Terms_and_Conditions_of_Cash_Back_Promotion_TC_20260929_3d7fd506e0.pdf','sim'],hsbc_red:['https://www.hsbc.com.hk/credit-cards/products/red/','HSBC'],ccb_eye:['https://www.asia.ccb.com/hongkong/personal/credit_cards/tnc_eye_bp_rebate.html','CCB (Asia)'],hsbc_ryc:['https://www.hsbc.com.hk/credit-cards/rewards/your-choice/','HSBC'],hsbc_vs9:['https://hsbc.com.hk/credit-cards/products/visa-signature','HSBC'],hsbc_pulse:['https://www.hsbc.com.hk/credit-cards/products/unionpay-dual-currency/','HSBC'],hs_mmp:['https://hangseng.com/personal/cards/products/mmpower-card','Hang Seng'],hs_tp:['https://www.hangseng.com/personal/cards/products/travel-plus-card','Hang Seng'],sc_cx:['https://www.sc.com/hk/credit-cards/cathay/ex8kmiles/','Standard Chartered'],sc_simply:['https://www.sc.com/hk/credit-cards/simplycash/','Standard Chartered'],sc_smart:['https://www.sc.com/hk/en/smartcard/','Standard Chartered'],citi_cb:['https://citibank.com.hk/english/credit-cards/cash-back-card','Citi'],citi_rw:['https://citibank.com.hk/english/credit-cards/rewards-card','Citi'],citi_rwu:['https://citibank.com.hk/english/credit-cards/promotions/moneyhero.html','Citi'],citi_pm:['https://www.citibank.com.hk/english/credit-cards/premiermiles-cards','Citi'],citi_pr:['https://citibank.com.hk/english/credit-cards/select-a-credit-card/index.html','Citi'],dbs_em:['https://www.dbs.com.hk/iwov-resources/pdf/creditcards/eminent-tnc-5percent-rebate2026-en.pdf','DBS'],dbs_lf:['https://www.dbs.com.hk/personal/credit-cards/tnc/TnC_SIR_5.html','DBS'],dbs_cv:['https://www.dbs.com.hk/iwov-resources/pdf/creditcards/TnC_CV_SuperWed2026_en_Jul-Dec26.pdf','DBS'],boc_chillo:['https://www.bochk.com/dam/boccreditcard/chillcard/eng/index615.html','BOC'],boc_goo:['https://www.bochk.com/dam/boccreditcard/gocard/eng/index615.html','BOC'],ae_fx:['https://www.americanexpress.com/en-hk/rewards/membership-rewards/about-program','American Express'],ae_acc:['https://www.americanexpress.com/en-hk/benefits/offers/shopping/platinum-membership-rewards-accelerator/index.html','American Express'],bea_w:['https://www.hkbea.com/html/en/bea-credit-card-world-mastercard.html','BEA'],bea_goal_ms:['https://www.moneysmart.hk/en/credit-cards/hkbea-goal-credit-card','MoneySmart'],ccb_t:['https://www.asia.ccb.com/hongkong/personal/credit_cards/tnc_travo_cash_rebate.html','CCB (Asia)'],mox_o:['https://mox.com/promotions/unlimitedcashback/','Mox'],cncbi_m:['https://www.cncbinternational.com/personal/promotions/motion_credit_card/en/index.html','CNCBI'],aeon_wo:['https://www.aeon.com.hk/tc/wakuwo','AEON'],wewa_o:['https://www.wewacard.com/wp-content/uploads/2026/06/WeWa-Cash-Rebate-TC__C20250432.pdf','PrimeCredit'],p_bea:['https://www.hongkongcard.com/cards/provider/bank-of-east-asia','HongKongCard'],p_ae:['https://www.hongkongcard.com/cards/provider/american-express','HongKongCard'],p_ccb:['https://www.hongkongcard.com/cards/provider/china-construction-bank-asia','HongKongCard'],p_prime:['https://www.hongkongcard.com/cards/provider/primecredit','HongKongCard'],p_sim:['https://www.hongkongcard.com/cards/provider/sim','HongKongCard'],
+ p_hs:['https://www.moneysmart.hk/zh-hk/credit-cards/hang-seng-bank','MoneySmart'],p_hst:['https://www.moneyhero.com.hk/zh/credit-card/products/hang-seng-travel-visa-signature-card','MoneyHero'],p_citi:['https://www.moneyhero.com.hk/zh/credit-card/provider/citibank','MoneyHero'],p_citi2:['https://www.moneysmart.hk/zh-hk/credit-cards/citibank','MoneySmart'],p_boc:['https://www.moneyhero.com.hk/zh/credit-card/provider/boc','MoneyHero'],p_cncbi:['https://www.moneyhero.com.hk/zh/credit-card/provider/cncbi','MoneyHero'],p_aeon:['https://www.moneyhero.com.hk/zh/credit-card/provider/aeon','MoneyHero'],p_mox:['https://www.moneyhero.com.hk/zh/credit-card/provider/mox','MoneyHero'],p_fubon:['https://www.moneyhero.com.hk/zh/credit-card/provider/fubon','MoneyHero'],p_dsb:['https://www.moneyhero.com.hk/zh/credit-card/provider/dsb','MoneyHero'],
+ dbt_mh:['https://www.moneyhero.com.hk/zh/credit-card/blog/%E6%97%85%E8%A1%8C-debit-card-%E6%89%A3%E8%B3%AC%E5%8D%A1-%E5%9B%9E%E8%B4%88-%E6%89%8B%E7%BA%8C%E8%B2%BB-%E5%84%AA%E6%83%A0','MoneyHero'],dbt_mrm:['https://www.mrmiles.hk/debit-card/','MrMiles'],stu_ms:['https://www.moneysmart.hk/zh-hk/credit-cards/student','MoneySmart'],stu_mh:['https://www.moneyhero.com.hk/zh/credit-card/comparison/best-student-credit-cards','MoneyHero']};
+
+const EEA=['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO'];
+
+const BANKS2=[['hsbc','HSBC','hsbc'],['hs','Hang Seng','bk_hs'],['sc','Standard Chartered','sc'],['citi','Citi','citi_pm'],['dbs','DBS','dbs'],['boc','Bank of China (HK)','boc','','BOC'],['amex','American Express','amex'],['bea','BEA','bea'],['ccb','CCB (Asia)','ccb','','CCB'],['mox','Mox','mox'],['cncbi','CNCBI','bk_cncbi'],['aeon','AEON','bk_aeon'],['fubon','Fubon','bk_fubon'],['prime','PrimeCredit','bk_prime'],['sim','sim','bk_sim'],['dsb','Dah Sing','bk_dsb']];
+
+const CARDS=[
+ {id:'hsbc_red',b:'hsbc',n:'Red',base:{r:0.4,m:25},e:[{c:'online',r:4,m:2.5,cap:10000,per:'month',note:'Not e-wallet payments.',s:'hsbc_red'}]},
+ {id:'hsbc_vs',b:'hsbc',n:'Visa Signature',base:{r:0.4,m:25},e:[
+   {c:'dine',r:3.6,m:2.78,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_vs9'},
+   {c:'over',r:3.6,m:2.78,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_vs9'},
+   {c:'shop',r:1.6,m:6.25,cap:100000,per:'year',note:'Automatic on this card. 3.6% if you put all your Red Hot Rewards 5X on shopping (賞購物).',s:'hsbc_vs9'},
+   {c:'fun',r:1.6,m:6.25,cap:100000,per:'year',note:'Automatic on this card. 3.6% if you put all your Red Hot Rewards 5X on lifestyle (賞享受).',s:'hsbc_vs9'}]},
+ {id:'hsbc_em',b:'hsbc',n:'EveryMile',base:{r:1,m:5},e:[],note:'HK$2 a mile at designated everyday and travel merchants.'},
+ {id:'hsbc_prem',b:'hsbc',n:'Premier Mastercard',base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}]},
+ {id:'hsbc_pulse',b:'hsbc',n:'Pulse UnionPay Dual Currency Diamond',fx:1,base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:4.4,capu:1,cc:['CN','MO'],fx:0,reg:1,note:'QR code or phone payments in the Mainland or Macau, with all your Red Hot Rewards 5X on overseas (賞世界). No fee in RMB or MOP.',s:'hsbc_pulse'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}]},
+ {id:'hsbc_easy',b:'hsbc',n:'easy Credit Card',base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}]},
+ {id:'hsbc_gold',b:'hsbc',n:'Visa Gold',base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}]},
+ {id:'hsbc_cup',b:'hsbc',n:'UnionPay Dual Currency',base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}]},
+ {id:'hsbc_gold_s',b:'hsbc',n:'Visa Gold for Students',k:'student',base:{r:0.4,m:25},e:[{c:'dine',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on dining (賞滋味). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'},{c:'over',r:2.4,m:4.17,cap:100000,per:'year',reg:1,note:'With all your Red Hot Rewards 5X on overseas (賞世界). You can only put it on one category, and you register for it each year.',s:'hsbc_ryc'}],note:'2.4% on tuition fees.'},
+ {id:'hsbc_debit',b:'hsbc',n:'Mastercard Debit',k:'debit',fx:0,base:{r:0.4},e:[],note:'Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'hsbc_debit_pe',b:'hsbc',n:'Premier Elite Mastercard Debit',k:'debit',fx:0,base:{r:0.5},e:[],note:'Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'hs_mmp',b:'hs',n:'MMPOWER World Mastercard',base:{r:0.4},e:[
+   {c:'online',promo:1,r:5,cap:10870,per:'month',min:3000,reg:1,end:'2026-12-31',share:'mmp',note:'Up to 8% at designated merchants such as Amazon, Taobao and Uniqlo. Full-time students don’t need the HK$3,000 a month.',s:'hs_mmp'},
+   {c:'over',promo:1,r:4,cap:13889,per:'month',min:3000,reg:1,end:'2026-12-31',share:'mmp',note:'At shops outside Hong Kong. Full-time students don’t need the HK$3,000 a month.',s:'hs_mmp'}]},
+ {id:'hs_tp',b:'hs',n:'Travel+ Visa Signature',base:{r:0.4},e:[
+   {c:'over',promo:1,r:7,cap:7576,per:'month',min:6000,reg:1,end:'2026-12-31',cc:['JP','KR','TH','CN','TW','MO'],share:'tp',s:'hs_tp'},
+   {c:'over',promo:1,r:5,cap:10870,per:'month',min:6000,reg:1,end:'2026-12-31',not:['JP','KR','TH','CN','TW','MO'],share:'tp',s:'hs_tp'},
+   {c:'dine',promo:1,r:5,cap:10870,per:'month',min:6000,reg:1,end:'2026-12-31',share:'tp',s:'hs_tp'}]},
+ {id:'hs_enjoy',b:'hs',n:'enJoy Visa Platinum',base:{r:0.5},e:[{c:'dine',r:2,note:'At enJoy restaurants (4X yuu points).',s:'p_hs'},{c:'shop',r:1.5,note:'At supermarkets and daily-goods shops in yuu (3X points).',s:'p_hs'}],note:'Earns yuu points.'},
+ {id:'hs_muji',b:'hs',n:'MUJI Card',base:{r:0.4},e:[],note:'5% back in MUJI Dollars at MUJI.'},
+ {id:'hs_plat',b:'hs',n:'Platinum Card',base:{r:0.4},e:[]},
+ {id:'hs_cup',b:'hs',n:'Platinum UnionPay',fx:1.2,base:{r:0.4},e:[]},
+ {id:'hs_cuhk_v',b:'hs',n:'CUHK Visa Platinum',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_cuhk_m',b:'hs',n:'CUHK World Mastercard',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_cityu_v',b:'hs',n:'CityU Visa Platinum',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_cityu_m',b:'hs',n:'CityU World Mastercard',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_hkbu_v',b:'hs',n:'HKBU Visa Platinum',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_hkbu_m',b:'hs',n:'HKBU World Mastercard',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_cuscs_v',b:'hs',n:'CUSCS Visa Platinum',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_cuscs_m',b:'hs',n:'CUSCS World Mastercard',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_hsu_v',b:'hs',n:'HSUHK Visa Platinum',k:'uni',base:{r:0.4},e:[],note:'2.4% on tuition, exam fees and local bookshops after you register (up to HK$200 a term).'},
+ {id:'hs_debit',b:'hs',n:'Preferred Multi-Currency Debit',k:'debit',fx:0,base:{r:0.4},e:[],note:'For Preferred Banking customers. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies. Free cash withdrawals at HSBC group ATMs abroad.'},
+ {id:'hs_debit_pr',b:'hs',n:'Prestige Multi-Currency Debit',k:'debit',fx:0,base:{r:0.5},e:[],note:'For Prestige Banking customers. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies. Free cash withdrawals at overseas ATMs in and outside the HSBC network (the local bank may add its own charge).'},
+ {id:'sc_cx',b:'sc',n:'Cathay Mastercard',base:{m:6},e:[{c:'dine',m:4,note:'Also hotels.',s:'sc_cx'},{c:'over',m:4,s:'sc_cx'}],note:'Cathay and HK Express purchases earn HK$2 a mile.'},
+ {id:'sc_cxp',b:'sc',n:'Cathay Mastercard Priority Banking',base:{m:6},e:[{c:'dine',m:4,s:'sc_cx'},{c:'over',m:3,s:'sc_cx'}],note:'Cathay and HK Express purchases earn HK$2 a mile.'},
+ {id:'sc_cxpp',b:'sc',n:'Cathay Mastercard Priority Private',base:{m:6},e:[{c:'dine',m:4,s:'sc_cx'},{c:'over',m:2,s:'sc_cx'}],note:'Cathay and HK Express purchases earn HK$2 a mile.'},
+ {id:'sc_simply',b:'sc',n:'Simply Cash Visa',base:{r:1.5},e:[{c:'over',r:2,s:'sc_simply'}]},
+ {id:'sc_smart',b:'sc',n:'Smart Card',fx:0,base:{r:0.56,min:4000},e:[{c:'shop',r:5,cap:5000,per:'month',min:4000,note:'At designated merchants only.',s:'sc_smart'}],note:'0.56% once you spend HK$4,000 a month, 1.2% from HK$15,000. No foreign currency fee.'},
+ {id:'sc_apoint',b:'sc',n:'A. Point Card',base:{},e:[{c:'shop',r:2,s:'p_sc'},{c:'dine',r:2,s:'p_sc'},{c:'online',r:2,s:'p_sc'},{c:'fun',r:2,s:'p_sc'}]},
+ {id:'sc_debit',b:'sc',n:'Multi-Currency Debit (Easy Banking)',k:'debit',fx:0,base:{r:0.5},e:[],note:'Up to 1% depending on your deposits. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'sc_debit_pm',b:'sc',n:'Multi-Currency Debit (Premium Banking)',k:'debit',fx:0,base:{r:0.5},e:[],note:'Up to 1% depending on your deposits. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'sc_debit_p',b:'sc',n:'Multi-Currency Debit (Priority Banking)',k:'debit',fx:0,base:{r:0.5},e:[],note:'Up to 1% depending on your deposits. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'sc_debit_pp',b:'sc',n:'Multi-Currency Debit (Priority Private)',k:'debit',fx:0,base:{r:0.5},e:[],note:'Up to 1% depending on your deposits. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'citi_cb',b:'citi',n:'Cash Back',base:{r:1},e:[{c:'dine',r:2,note:'Also hotels in Hong Kong.',s:'citi_cb'},{c:'over',r:2,note:'Foreign currency spending.',s:'citi_cb'}]},
+ {id:'citi_rw',b:'citi',n:'Rewards',base:{r:0.4,m:15},e:[
+   {c:'shop',r:3,m:1.85,note:'Shopping such as clothing and department stores.',s:'citi_rw'},{c:'fun',r:3,m:1.85,s:'citi_rw'}]},
+ {id:'citi_rwu',b:'citi',n:'Rewards UnionPay',base:{r:0.4,m:15},e:[
+   {c:'shop',r:3,m:1.85,note:'Shopping such as clothing and department stores.',s:'citi_rwu'},{c:'fun',r:3,m:1.85,s:'citi_rwu'}]},
+ {id:'citi_pm',b:'citi',n:'PremierMiles',base:{m:8},e:[{c:'over',m:4,note:'HK$3 a mile in months you spend HK$20,000 or more.',s:'citi_pm'}]},
+ {id:'citi_pr',b:'citi',n:'Prestige',base:{m:6},e:[{c:'over',m:4,s:'citi_pr'}]},
+ {id:'citi_oct',b:'citi',n:'Octopus Platinum',base:{r:0.5},e:[],note:'Up to 15% back on public transport fares when you spend HK$4,000 a month.'},
+ {id:'citi_hktv',b:'citi',n:'HKTVmall Card',base:{m:15},e:[],note:'5% off at HKTVmall on Thursdays.'},
+ {id:'citi_club',b:'citi',n:'The Club',base:{r:1},e:[],note:'4% at HKT and The Club partner merchants.'},
+ {id:'citi_cb_s',b:'citi',n:'Cash Back (students)',k:'student',base:{r:1},e:[{c:'dine',r:2,s:'stu_ms'},{c:'over',r:2,s:'stu_ms'}]},
+ {id:'citi_rw_s',b:'citi',n:'Rewards (students)',k:'student',base:{r:0.4,m:15},e:[{c:'shop',r:2,note:'5X points on phone payments.',s:'p_citi2'}]},
+ {id:'citi_oct_s',b:'citi',n:'Octopus (students)',k:'student',base:{r:0.5},e:[],note:'Up to 15% back on public transport fares during promotions.'},
+ {id:'citi_debit',b:'citi',n:'Citi Plus Mastercard Debit',k:'debit',fx:0,base:{r:0.5},e:[],note:'1% for the first 6 months after you open Citi Plus. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'citi_gw',b:'citi',n:'Global Wallet Mastercard Debit',k:'debit',fx:0,base:{},e:[],nr:'its cash back depends on Citibank’s current Global Wallet promotion'},
+ {id:'citi_gw_cp',b:'citi',n:'Citi Priority Global Wallet Debit',k:'debit',fx:0,base:{},e:[],nr:'its cash back depends on Citibank’s current Global Wallet promotion'},
+ {id:'citi_gw_cg',b:'citi',n:'Citigold Global Wallet Debit',k:'debit',fx:0,base:{},e:[],nr:'its cash back depends on Citibank’s current Global Wallet promotion'},
+ {id:'citi_gw_cpc',b:'citi',n:'Citigold Private Client Global Wallet Debit',k:'debit',fx:0,base:{},e:[],nr:'its cash back depends on Citibank’s current Global Wallet promotion'},
+ {id:'dbs_emvs',b:'dbs',n:'Eminent Visa Signature',base:{r:1},e:[{c:'dine',promo:1,r:5,cap:8000,per:'month',tx:300,reg:1,start:'2026-01-01',end:'2026-12-31',note:'Also fitness, sportswear and medical. Not hotel or department-store restaurants.',s:'dbs_em'}]},
+ {id:'dbs_empl',b:'dbs',n:'Eminent Platinum',base:{r:1},e:[{c:'dine',promo:1,r:5,cap:4000,per:'month',tx:300,reg:1,start:'2026-01-01',end:'2026-12-31',note:'Also fitness, sportswear and medical. Not hotel or department-store restaurants.',s:'dbs_em'}]},
+ {id:'dbs_bw',b:'dbs',n:'Black World Mastercard',base:{m:6},e:[{c:'over',m:4,s:'dbs_cvp'},{c:'over',m:2,promo:1,start:'2026-01-01',end:'2026-12-31',cap:20000,per:'month',min:20000,reg:1,note:'Register in the DBS Card+ app. The extra miles are capped at DBS$2,880 for the year.',s:'dbs_cvp'}]},
+ {id:'dbs_bae',b:'dbs',n:'Black American Express Card',base:{m:6},e:[],note:'HK$6 a mile on local and overseas spending.'},
+ {id:'dbs_vantage',b:'dbs',n:'Vantage Visa Infinite Privilege',base:{},e:[],nr:'its Hong Kong earn rates weren’t published when this list was made',note:'For DBS Treasures customers.'},
+ {id:'dbs_live',b:'dbs',n:'Live Fresh',base:{r:0.4},e:[{c:'online',r:5.4,cap:4000,per:'month',tx:300,reg:1,note:'Online, in the one category you choose in the DBS Card+ app. DBS’s published terms run to 30 June 2026, so check the app that it is still on.',s:'dbs_lf'}]},
+ {id:'dbs_compass',b:'dbs',n:'COMPASS VISA',base:{r:1},bo:{r:0.4},e:[{c:'shop',promo:1,r:8,cap:2000,per:'month',tx:300,start:'2026-06-03',end:'2026-12-30',note:'Hong Kong supermarkets on Wednesdays only, claimed with InstaRedeem in the DBS Card+ app. Not Alipay, WeChat Pay or PayMe.',s:'dbs_cv'}]},
+ {id:'dbs_live_s',b:'dbs',n:'Live Fresh (students)',k:'student',base:{r:0.4},e:[{c:'online',r:5.4,cap:4000,per:'month',tx:300,reg:1,note:'Online, in the one category you choose in the DBS Card+ app. DBS’s published terms run to 30 June 2026, so check the app that it is still on.',s:'dbs_lf'}]},
+ {id:'dbs_biz',b:'dbs',n:'Visa Business Card',k:'business',base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'boc_cvi',b:'boc',n:'Cheers Visa Infinite',base:{r:0.4},e:[
+   {c:'dine',r:4,m:1.5,promo:1,start:'2026-07-01',end:'2026-12-31',cap:10000,per:'month',min:5000,note:'Dining and overseas together are capped at 300,000 points a month. Not via BoC Pay+, AlipayHK or WeChat Pay HK.',s:'boc_cheers'},{c:'over',r:4,m:1.5,promo:1,start:'2026-07-01',end:'2026-12-31',cap:25000,per:'month',min:5000,note:'Dining and overseas together are capped at 300,000 points a month. Not via BoC Pay+, AlipayHK or WeChat Pay HK.',s:'boc_cheers'}]},
+ {id:'boc_cvs',b:'boc',n:'Cheers Visa Signature',base:{r:0.4},e:[
+   {c:'dine',r:3.2,m:1.9,promo:1,start:'2026-07-01',end:'2026-12-31',cap:7500,per:'month',min:5000,note:'Dining and overseas together are capped at 180,000 points a month. Not via BoC Pay+, AlipayHK or WeChat Pay HK.',s:'boc_cheers'},{c:'over',r:3.2,m:1.9,promo:1,start:'2026-07-01',end:'2026-12-31',cap:18750,per:'month',min:5000,note:'Dining and overseas together are capped at 180,000 points a month. Not via BoC Pay+, AlipayHK or WeChat Pay HK.',s:'boc_cheers'}]},
+ {id:'boc_chill',b:'boc',n:'Chill World Mastercard',base:{r:0.4},e:[
+   {c:'online',r:5,cap:3260,per:'month',share:'chill',s:'boc_chillo'},{c:'over',r:5,cap:3260,per:'month',share:'chill',s:'boc_chillo'}],note:'Up to 10% at Chill merchants such as streaming services.'},
+ {id:'boc_chillp',b:'boc',n:'Chill Platinum Mastercard',base:{r:0.4},e:[
+   {c:'online',r:4,cap:4167,per:'month',share:'chillp',s:'boc_chillo'},{c:'over',r:4,cap:4167,per:'month',share:'chillp',s:'boc_chillo'}],note:'Up to 8% at Chill merchants.'},
+ {id:'boc_bliss',b:'boc',n:'Bliss Card',fx:1,base:{r:0.4,m:15},e:[{c:'online',r:4,m:1.5,cap:10000,per:'month',note:'6% (HK$1 a mile) at designated online merchants.',s:'p_boc'}]},
+ {id:'boc_go',b:'boc',n:'Go UnionPay Diamond',fx:1,base:{r:0.4},e:[{c:'shop',promo:1,r:4,cap:2500,per:'month',min:1500,share:'go',end:'2026-12-31',note:'Phone payments only (BoC Pay+, Apple Pay, Samsung Pay, Huawei Pay).',s:'boc_goo'},{c:'over',promo:1,r:8,cap:1250,per:'month',min:1500,cc:['CN'],fx:0,share:'go',end:'2026-12-31',note:'Phone payments in the Mainland, with no fee.',s:'boc_goo'}]},
+ {id:'boc_gop',b:'boc',n:'Go UnionPay Platinum',fx:1,base:{r:0.4},e:[{c:'shop',promo:1,r:2,capu:1,end:'2026-12-31',note:'Phone payments only.',s:'boc_goo'},{c:'over',promo:1,r:4,capu:1,cc:['CN'],fx:0,end:'2026-12-31',note:'Phone payments in the Mainland, with no fee.',s:'boc_goo'}]},
+ {id:'boc_sogo',b:'boc',n:'SOGO Visa Signature',base:{r:0.4},e:[{c:'shop',r:5.4,cap:2000,per:'month',note:'Apple Pay, Google Pay or Samsung Pay only.',s:'combo'}]},
+ {id:'boc_sogo_p',b:'boc',n:'SOGO Visa Platinum',k:'cobrand',base:{r:0.4},e:[],note:'Offers at SOGO.'},
+ {id:'boc_taobao',b:'boc',n:'Taobao World Mastercard',base:{r:0.4},e:[],note:'No handling fee on Taobao.'},
+ {id:'boc_icard',b:'boc',n:'i-card',base:{r:0.4},e:[],note:'Extra points online and on tap payments during promotions.'},
+ {id:'boc_cup',b:'boc',n:'UnionPay Dual Currency Platinum',fx:0,base:{r:0.4},e:[],note:'No foreign currency fee.'},
+ {id:'boc_cupd',b:'boc',n:'UnionPay Dual Currency Diamond',fx:0,base:{r:0.4},e:[],note:'No foreign currency fee.'},
+ {id:'boc_hkust',b:'boc',n:'HKUST Visa Platinum',k:'uni',base:{r:0.4},e:[{c:'online',r:2,capu:1,s:'stu_ms'},{c:'shop',r:2,capu:1,note:'Phone payments.',s:'stu_ms'}]},
+ {id:'boc_hkust_cup',b:'boc',n:'HKUST UnionPay Platinum',k:'uni',base:{r:0.4},e:[{c:'online',r:2,capu:1,s:'stu_ms'},{c:'shop',r:2,capu:1,note:'Phone payments.',s:'stu_ms'}]},
+ {id:'boc_hkmu',b:'boc',n:'HKMU UnionPay Platinum',k:'uni',base:{r:0.4},e:[{c:'online',r:2,capu:1,s:'stu_ms'},{c:'shop',r:2,capu:1,note:'Phone payments.',s:'stu_ms'}]},
+ {id:'boc_syu',b:'boc',n:'Shue Yan University Visa Platinum',k:'uni',base:{r:0.4},e:[{c:'online',r:2,capu:1,s:'stu_ms'},{c:'shop',r:2,capu:1,note:'Phone payments.',s:'stu_ms'}]},
+ {id:'boc_hc_s',b:'boc',n:'Henderson Club Visa Signature',k:'cobrand',base:{r:0.4},e:[],note:'Henderson Club offers at Henderson Land malls.'},
+ {id:'boc_hc_p',b:'boc',n:'Henderson Club Visa Platinum',k:'cobrand',base:{r:0.4},e:[],note:'Henderson Club offers at Henderson Land malls.'},
+ {id:'boc_gd_v',b:'boc',n:'GOOD DAY Visa Platinum',k:'cobrand',base:{r:0.4},e:[]},
+ {id:'boc_gd_cup',b:'boc',n:'GOOD DAY UnionPay Platinum',k:'cobrand',base:{r:0.4},e:[]},
+ {id:'boc_esso',b:'boc',n:'Esso World Mastercard',k:'cobrand',base:{r:0.4},e:[],note:'Fuel offers at Esso.'},
+ {id:'boc_sasa',b:'boc',n:'Sasa UnionPay Platinum',k:'cobrand',base:{r:0.4},e:[],note:'Offers at Sasa.'},
+ {id:'boc_cmhk',b:'boc',n:'China Mobile UnionPay Diamond',k:'cobrand',base:{r:0.4},e:[],note:'Offers on China Mobile Hong Kong services.'},
+ {id:'boc_gby',b:'boc',n:'GBA Youth Card',k:'cobrand',base:{r:0.4},e:[],note:'Up to 10% back on cross-boundary High Speed Rail tickets bought at designated channels.'},
+ {id:'boc_hka_s',b:'boc',n:'Hong Kong Airlines Visa Signature',k:'cobrand',base:{},e:[],nr:'it earns Hong Kong Airlines points, not Asia Miles'},
+ {id:'boc_hka_p',b:'boc',n:'Hong Kong Airlines Visa Platinum',k:'cobrand',base:{},e:[],nr:'it earns Hong Kong Airlines points, not Asia Miles'},
+ {id:'boc_ha_w',b:'boc',n:'Hospital Authority World Mastercard',k:'cobrand',base:{r:0.4},e:[],note:'For Hospital Authority staff.'},
+ {id:'boc_ha_cup',b:'boc',n:'Hospital Authority UnionPay Platinum',k:'cobrand',base:{r:0.4},e:[],note:'For Hospital Authority staff.'},
+ {id:'boc_cpa_v',b:'boc',n:'HKICPA Visa Platinum',k:'cobrand',base:{r:0.4},e:[],note:'For Hong Kong Institute of CPAs members.'},
+ {id:'boc_cpa_cup',b:'boc',n:'HKICPA UnionPay Platinum',k:'cobrand',base:{r:0.4},e:[],note:'For Hong Kong Institute of CPAs members.'},
+ {id:'boc_hkcea',b:'boc',n:'HK Chinese Enterprises Association UnionPay Platinum',k:'cobrand',base:{r:0.4},e:[],note:'For Hong Kong Chinese Enterprises Association members.'},
+ {id:'boc_hkgo',b:'boc',n:'Hong Kong Go Visa Platinum',k:'cobrand',base:{r:0.4},e:[],note:'For Hong Kong Federation of Education Workers (HKFEW) members.'},
+ {id:'boc_biz_vi',b:'boc',n:'Visa Infinite Business',k:'business',base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'boc_biz_vp',b:'boc',n:'Visa Platinum Business',k:'business',base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'boc_biz_cup',b:'boc',n:'UnionPay Dual Currency Commercial Card',k:'business',base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'boc_debit',b:'boc',n:'Mastercard Debit',k:'debit',fx:0,base:{r:0.5},e:[],note:'Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'boc_debit_pw',b:'boc',n:'Private Wealth Mastercard Debit',k:'debit',fx:0,base:{r:0.5},e:[],note:'For Private Wealth customers. Pays from the foreign currency you hold in the account, with no fee; the bank’s exchange rate still applies.'},
+ {id:'ae_exp',b:'amex',n:'Explorer',fx:2,base:{},e:[{c:'over',promo:1,m:1.68,cap:10000,per:'quarter',reg:1,start:'2026-07-02',end:'2026-12-31',s:'ae_fx'},{c:'dine',promo:1,m:3,cap:15000,per:'quarter',reg:1,start:'2026-07-02',end:'2026-12-31',share:'aelocal',note:'Hong Kong dollar spending, with the Local Spend Bonus Program.',s:'ae_fx'},{c:'shop',promo:1,m:3,cap:15000,per:'quarter',reg:1,start:'2026-07-02',end:'2026-12-31',share:'aelocal',note:'Hong Kong dollar spending, with the Local Spend Bonus Program.',s:'ae_fx'},{c:'online',promo:1,m:3,cap:15000,per:'quarter',reg:1,start:'2026-07-02',end:'2026-12-31',share:'aelocal',note:'Hong Kong dollar spending, with the Local Spend Bonus Program.',s:'ae_fx'},{c:'fun',promo:1,m:3,cap:15000,per:'quarter',reg:1,start:'2026-07-02',end:'2026-12-31',share:'aelocal',note:'Hong Kong dollar spending, with the Local Spend Bonus Program.',s:'ae_fx'}]},
+ {id:'ae_plc',b:'amex',n:'Platinum Credit',fx:2,base:{},e:[{c:'over',m:2,cap:15000,per:'quarter',reg:1,s:'mrm'}]},
+ {id:'ae_platc',b:'amex',n:'The Platinum Card (charge)',fx:2,base:{m:7.5},e:[{c:'over',promo:1,m:2,cap:15000,per:'quarter',reg:1,start:'2026-07-01',end:'2027-12-31',note:'Also designated travel and everyday merchants, within the same HK$15,000 a quarter. Anyone who registered before July 2026 has to register again.',s:'ae_acc'}]},
+ {id:'ae_blue',b:'amex',n:'Blue Cash',fx:2,base:{r:1.2},e:[]},
+ {id:'ae_ess',b:'amex',n:'Essential',fx:2,base:{},e:[],nr:'rates aren’t published by the comparison sites'},
+ {id:'ae_gcc',b:'amex',n:'Gold Credit Card',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_cc',b:'amex',n:'American Express Credit Card',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_gold',b:'amex',n:'Gold Card (charge)',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_green',b:'amex',n:'American Express Card (charge)',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_penp',b:'amex',n:'Peninsula Platinum Card',k:'cobrand',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_peng',b:'amex',n:'Peninsula Gold Card',k:'cobrand',fx:2,base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ae_corp',b:'amex',n:'Corporate Card',k:'business',fx:2,base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'ae_corpg',b:'amex',n:'Gold Corporate Card',k:'business',fx:2,base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'ae_bizg',b:'amex',n:'Gold Business Card',k:'business',fx:2,base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'ae_biz',b:'amex',n:'Business Card',k:'business',fx:2,base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'bea_goal',b:'bea',n:'GOAL',base:{r:0.4},e:[
+   {c:'online',r:4.4,cap:5000,per:'month',min:2000,share:'goal',s:'online'},{c:'shop',r:4.4,cap:5000,per:'month',min:2000,share:'goal',note:'Apple Pay and Google Pay. Not supermarkets.',s:'combo'},{c:'fun',r:5.4,cap:4000,per:'month',min:2000,share:'goal',note:'Local theme parks, karaoke, cinemas and ticketing sites.',s:'bea_goal_ms'}]},
+ {id:'bea_iti',b:'bea',n:'i-Titanium',base:{r:0.4},e:[
+   {c:'online',r:4,cap:8333,per:'month',min:2000,share:'iti',s:'online'},{c:'shop',r:4,cap:8333,per:'month',min:2000,share:'iti',note:'Apple Pay and Google Pay. Not supermarkets.',s:'online'}]},
+ {id:'bea_wmc',b:'bea',n:'World Mastercard',base:{r:0.4},e:[
+   {c:'dine',promo:1,r:5,cap:10000,per:'month',min:4000,reg:1,start:'2025-04-01',end:'2026-12-31',share:'beaw',note:'Register in BEA Mall.',s:'bea_w'},{c:'over',promo:1,r:5,cap:10000,per:'month',min:4000,reg:1,start:'2025-04-01',end:'2026-12-31',not:EEA,share:'beaw',note:'Nothing in Europe’s EEA countries.',s:'bea_w'}]},
+ {id:'bea_cupd',b:'bea',n:'UnionPay Dual Currency Diamond',base:{r:0.4},e:[{c:'over',r:4,capu:1,note:'Foreign currency spending; 4.8% in RMB.',s:'p_bea'},{c:'online',r:4,capu:1,note:'Online in a foreign currency.',s:'p_bea'}]},
+ {id:'bea_jcb',b:'bea',n:'JCB Platinum',base:{r:0.4},e:[]},
+ {id:'bea_sgw',b:'bea',n:'SupremeGold World Mastercard',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'For BEA SupremeGold banking customers.'},
+ {id:'bea_aia',b:'bea',n:'AIA Credit Card',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Co-branded with AIA.'},
+ {id:'bea_vs',b:'bea',n:'Visa Signature',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'bea_cupp',b:'bea',n:'UnionPay Dual Currency Platinum',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'bea_hku',b:'bea',n:'HKU Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'bea_polyu',b:'bea',n:'PolyU Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'bea_lu',b:'bea',n:'Lingnan University Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'bea_eduhk',b:'bea',n:'EdUHK Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'bea_space',b:'bea',n:'HKU SPACE Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'bea_vtc',b:'bea',n:'VTC Card',k:'uni',base:{r:0.4},e:[],note:'Campus and merchant offers.'},
+ {id:'ccb_travo',b:'ccb',n:'TRAVO World Mastercard',base:{r:0.4},e:[{c:'over',promo:1,r:4,m:1.5,cap:25000,per:'half',reg:1,start:'2026-07-01',end:'2026-12-31',note:'Foreign currency spending.',s:'ccb_t'},{c:'dine',promo:1,r:2,m:3,cap:12500,per:'half',reg:1,start:'2026-07-01',end:'2026-12-31',s:'ccb_t'}]},
+ {id:'ccb_travop',b:'ccb',n:'TRAVO Mastercard',base:{r:0.4},e:[{c:'over',promo:1,r:4,m:1.5,cap:25000,per:'half',reg:1,start:'2026-07-01',end:'2026-12-31',note:'Foreign currency spending.',s:'ccb_t'},{c:'dine',promo:1,r:2,m:3,cap:12500,per:'half',reg:1,start:'2026-07-01',end:'2026-12-31',s:'ccb_t'}]},
+ {id:'ccb_eye',b:'ccb',n:'eye+ Visa Signature',base:{r:0.4},e:[{c:'online',r:5,promo:1,cap:8000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eye',note:'7.5X points plus 2% cash back. Not e-wallets.',s:'ccb_eye'},{c:'shop',r:3,promo:1,cap:8000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eye',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'},{c:'dine',r:3,promo:1,cap:8000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eye',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'},{c:'fun',r:3,promo:1,cap:8000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eye',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'}],note:'You earn 1 point per HK$1 and 25,000 points are worth HK$100, so 0.4%. The points can’t be turned into Asia Miles. Spend HK$60,000 in a quarter and register for HK$800 in a foreign currency, for the first 4,000 who register.'},
+ {id:'ccb_cup',b:'ccb',n:'UnionPay Dual Currency Platinum',fx:0,base:{r:0.4,m:15},e:[]},
+ {id:'ccb_oct',b:'ccb',n:'Octopus Auto Living UnionPay Diamond',base:{r:0.4},e:[],note:'Extra points when you repay a CCB (Asia) car loan with it.'},
+ {id:'ccb_eyei',b:'ccb',n:'eye+ Visa Infinite',base:{r:0.4},e:[{c:'online',r:5,promo:1,cap:10000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eyei',note:'7.5X points plus 2% cash back. Not e-wallets.',s:'ccb_eye'},{c:'shop',r:3,promo:1,cap:10000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eyei',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'},{c:'dine',r:3,promo:1,cap:10000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eyei',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'},{c:'fun',r:3,promo:1,cap:10000,per:'month',min:3000,start:'2026-10-01',end:'2027-03-31',share:'eyei',note:'7.5X points when you tap a Visa card, Apple Pay or Google Pay. Not AlipayHK, PayMe or WeChat Pay.',s:'ccb_eye'}],note:'For Premier Banking and private banking customers. You earn 1 point per HK$1 and 25,000 points are worth HK$100, so 0.4%. The points can’t be turned into Asia Miles. Spend HK$60,000 in a quarter and register for HK$800 in a foreign currency, for the first 4,000 who register.'},
+ {id:'ccb_vi',b:'ccb',n:'Visa Infinite',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Airport car transfers and Priority Pass lounges.'},
+ {id:'ccb_dp',b:'ccb',n:'UnionPay Diamond Prestige',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Airport lounge access.'},
+ {id:'ccb_vp',b:'ccb',n:'Visa Platinum',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ccb_gba',b:'ccb',n:'GBA Virtual UnionPay',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'A virtual card approved in the mobile banking app.'},
+ {id:'ccb_octd',b:'ccb',n:'Octopus UnionPay Dual Currency',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'An Octopus card and credit card in one.'},
+ {id:'ccb_aiav',b:'ccb',n:'AIA Visa',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ccb_aiam',b:'ccb',n:'AIA Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'ccb_aiad',b:'ccb',n:'AIA UnionPay Diamond',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Pay AIA premiums in 6 to 18 monthly instalments.'},
+ {id:'ccb_ci',b:'ccb',n:'Construction Industry UnionPay Dual Currency',k:'cobrand',base:{},e:[],nr:'its 5% rebate is only for registered construction workers'},
+ {id:'ccb_pc',b:'ccb',n:'Pui Ching UnionPay Dual Currency',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'mox',b:'mox',n:'Credit (CashBack)',base:{r:1},e:[{c:'shop',r:3,note:'Major supermarkets.',s:'mox_o'}],note:'2% on everything with Mox+.'},
+ {id:'mox_am',b:'mox',n:'Credit (Asia Miles)',fx:0,base:{m:8},e:[],note:'HK$5 a mile with Mox+. No foreign currency fee.'},
+ {id:'motion',b:'cncbi',n:'Motion',base:{r:0.5},e:[
+   {c:'online',r:6,cap:3571,per:'month',min:3800,share:'motion',note:'Not online supermarkets or e-wallets. CNCBI’s published terms run to 30 June 2026, so check it is still on.',s:'cncbi_m'},{c:'dine',r:6,cap:3571,per:'month',min:3800,share:'motion',note:'Not hotel, food-court or bakery outlets, or e-wallets. CNCBI’s published terms run to 30 June 2026, so check it is still on.',s:'cncbi_m'}]},
+ {id:'cncbi_gba',b:'cncbi',n:'Greater Bay Area Dual Currency',fx:0,base:{r:0.4},e:[{c:'over',promo:1,r:4,capu:1,cc:['CN'],end:'2026-06-30',note:'In RMB and with UnionPay QuickPass. 10% on single purchases of RMB4,000 or more.',s:'p_cncbi'},{c:'shop',r:4,capu:1,note:'E-wallet payments.',s:'p_cncbi'}]},
+ {id:'cncbi_hka',b:'cncbi',n:'Hong Kong Airlines Mastercard',base:{},e:[],nr:'it earns Hong Kong Airlines points, not Asia Miles'},
+ {id:'cncbi_dch',b:'cncbi',n:'DCH Living Mastercard',k:'cobrand',base:{r:0.4},e:[],note:'15X points at DCH group shops, worth up to 7.4% as DCH Living vouchers.'},
+ {id:'cncbi_jd',b:'cncbi',n:'JD Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Co-branded with JD.com.'},
+ {id:'cncbi_jewel',b:'cncbi',n:'Jewel World Mastercard',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'No annual fee.'},
+ {id:'cncbi_jewele',b:'cncbi',n:'Jewel World Elite Mastercard',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'aeon_w',b:'aeon',n:'WAKUWAKU',base:{r:0.5},e:[
+   {c:'online',r:6,cap:3571,per:'month',share:'waku',s:'aeon_wo'},{c:'over',r:6,cap:3571,per:'month',cc:['JP'],share:'waku',s:'aeon_wo'}]},
+ {id:'aeon_p',b:'aeon',n:'AEON Mastercard',base:{r:0.4},e:[{c:'dine',r:2,capu:1,reg:1,note:'6% with phone payments; also local transport and AEON stores.',s:'p_aeon'}],note:'One of the AEON Card Purple cards.'},
+ {id:'aeon_visa',b:'aeon',n:'AEON Visa',base:{r:0.4},e:[{c:'dine',r:2,capu:1,reg:1,note:'6% with phone payments; also local transport and AEON stores.',s:'p_aeon'}],note:'One of the AEON Card Purple cards.'},
+ {id:'aeon_cup',b:'aeon',n:'AEON UnionPay',fx:1,base:{r:0.4},e:[{c:'dine',r:2,capu:1,reg:1,note:'6% with phone payments; also local transport and AEON stores.',s:'p_aeon'}],note:'One of the AEON Card Purple cards.'},
+ {id:'aeon_jcb',b:'aeon',n:'AEON JCB',base:{r:0.4},e:[],note:'Up to 10% at AEON stores in Japan until 28 Feb 2027.'},
+ {id:'aeon_jal',b:'aeon',n:'JAL Mastercard',base:{},e:[],nr:'it earns JAL miles, not Asia Miles'},
+ {id:'aeon_spca',b:'aeon',n:'SPCA Mastercard (puppy)',base:{r:0.4},e:[]},
+ {id:'aeon_spcac',b:'aeon',n:'SPCA Mastercard (kitten)',base:{r:0.4},e:[]},
+ {id:'aeon_drmax',b:'aeon',n:'DR MAX Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'aeon_watami',b:'aeon',n:'Watami Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Co-branded with Watami Japanese restaurants.'},
+ {id:'fubon_in',b:'fubon',n:'iN ShopBack Visa Platinum',base:{r:0.4},e:[{c:'online',r:8,cap:3290,per:'month',min:1000,s:'combo'}]},
+ {id:'fubon_in1',b:'fubon',n:'iN Visa Platinum (earlier design)',base:{r:0.4},e:[{c:'online',r:8,cap:3290,per:'month',min:1000,note:'Check in the Fubon app that your older iN card earns the same as the iN ShopBack card.',s:'combo'}]},
+ {id:'fubon_plat',b:'fubon',n:'Visa Platinum',base:{},e:[],nr:'its rates depend on Fubon’s current overseas promotion'},
+ {id:'fubon_vi',b:'fubon',n:'Visa Infinite',base:{},e:[],nr:'its rates depend on Fubon’s current overseas promotion'},
+ {id:'fubon_yata',b:'fubon',n:'YATA Visa Platinum',base:{},e:[],nr:'it gives 5% off at YATA supermarkets on Mondays rather than a rebate'},
+ {id:'earnmore',b:'prime',n:'EarnMORE UnionPay Diamond',base:{r:2},e:[]},
+ {id:'wewa',b:'prime',n:'WeWa Visa Signature',base:{r:0.4},e:[
+   {c:'shop',r:4,cap:5556,per:'month',min:1500,share:'wewa',note:'Phone payments, if you pick this category in the app.',s:'wewa_o'},{c:'over',r:4,cap:5556,per:'month',min:1500,share:'wewa',note:'If you pick overseas as your category in the app. PrimeCredit’s published terms ran to 30 September 2026, so check the OmyCard app for the current offer.',s:'wewa_o'}]},
+ {id:'wewa_cup',b:'prime',n:'WeWa UnionPay Diamond',base:{r:0.4},e:[
+   {c:'shop',r:4,cap:5556,per:'month',min:1500,share:'wewa',note:'Phone payments, if you pick this category in the app.',s:'wewa_o'},{c:'over',r:4,cap:5556,per:'month',min:1500,share:'wewa',note:'If you pick overseas as your category in the app. PrimeCredit’s published terms ran to 30 September 2026, so check the OmyCard app for the current offer.',s:'wewa_o'}]},
+ {id:'earnmore_s',b:'prime',n:'EarnMORE UnionPay Diamond (students)',k:'student',base:{r:2},e:[],note:'Free for the first 5 years for full-time students.'},
+ {id:'wewa_s',b:'prime',n:'WeWa Visa Platinum (students)',k:'student',base:{r:0.4},e:[{c:'shop',r:4,cap:5556,per:'month',min:1500,share:'wewas',note:'Phone payments, if you pick this category in the app.',s:'wewa_o'},{c:'over',r:4,cap:5556,per:'month',min:1500,share:'wewas',note:'If you pick overseas as your category in the app. PrimeCredit’s published terms ran to 30 September 2026, so check the OmyCard app for the current offer.',s:'wewa_o'}]},
+ {id:'sim',b:'sim',n:'World Mastercard',base:{r:0.4},e:[
+   {c:'online',r:8,promo:1,start:'2026-10-01',end:'2026-12-31',cap:2500,per:'month',min:1000,tx:500,share:'sim',note:'The HK$1,000 has to be in-store spending. Up to HK$200 back a month and HK$600 for the whole promotion.',s:'sim_w'},{c:'over',r:8,promo:1,start:'2026-10-01',end:'2026-12-31',cap:2500,per:'month',min:1000,share:'sim',note:'The HK$1,000 has to be in-store spending. Up to HK$200 back a month and HK$600 for the whole promotion.',s:'sim_w'}]},
+ {id:'sim_c',b:'sim',n:'Credit Card (Platinum Mastercard)',base:{r:0.4},e:[
+   {c:'online',r:8,promo:1,start:'2026-10-01',end:'2026-12-31',cap:2500,per:'month',min:1000,tx:500,share:'simc',note:'The HK$1,000 has to be in-store spending. Up to HK$200 back a month and HK$600 for the whole promotion.',s:'sim_c'}],note:'8% on local public transport too, within the same HK$200 a month.'},
+ {id:'dsb_one',b:'dsb',n:'ONE+',base:{r:1},e:[]},
+ {id:'dsb_myauto',b:'dsb',n:'MyAuto',base:{r:0.4},e:[],note:'Extra points on tunnel fees and car services.'},
+ {id:'dsb_one_s',b:'dsb',n:'ONE+ Titanium (students)',k:'student',base:{r:1},e:[]},
+ {id:'dsb_ua',b:'dsb',n:'United Airlines World Mastercard',base:{},e:[],nr:'it earns United miles, not Asia Miles'},
+ {id:'dsb_ana',b:'dsb',n:'ANA World Mastercard',base:{},e:[],nr:'it earns ANA miles, not Asia Miles'},
+ {id:'dsb_ba',b:'dsb',n:'British Airways Platinum',base:{},e:[],nr:'it earns Avios, not Asia Miles'},
+ {id:'dsb_vip',b:'dsb',n:'VIP Banking Visa Infinite',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'For Dah Sing VIP Banking customers.'},
+ {id:'dsb_cup',b:'dsb',n:'UnionPay Dual Currency Platinum',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_autotoll',b:'dsb',n:'Autotoll UnionPay Diamond',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Co-branded with Autotoll.'},
+ {id:'dsb_kitty',b:'dsb',n:'Hello Kitty Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_tabo',b:'dsb',n:'Minna no Tabo Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_lscoba',b:'dsb',n:'La Salle College Old Boys’ Association Visa Platinum',k:'cobrand',base:{r:0.4},bo:{r:0.8},e:[],note:'Cash back counts in HK$250 steps, so smaller purchases earn nothing. Double on your birthday.'},
+ {id:'dsb_mcs',b:'dsb',n:'Maryknoll Convent School Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_dbs',b:'dsb',n:'出類拔萃 Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_dsoba',b:'dsb',n:'DSOBA Centennial World Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_moomin',b:'dsb',n:'Moomin Visa',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_batman',b:'dsb',n:'Batman Visa',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_astro',b:'dsb',n:'Astro Boy Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_gundam',b:'dsb',n:'Gundam Visa',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_apita',b:'dsb',n:'APITA UNY Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_okashi',b:'dsb',n:'Okashi Land Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_acca',b:'dsb',n:'ACCA Visa Platinum',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_altruist',b:'dsb',n:'Altruist Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_isic',b:'dsb',n:'ISIC Student Mastercard',k:'student',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_itic',b:'dsb',n:'ITIC Teacher Mastercard',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_ti',b:'dsb',n:'Titanium Mastercard',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
+ {id:'dsb_biz',b:'dsb',n:'Business Mastercard',k:'business',base:{},e:[],nr:'it’s a business card for company spending'},
+ {id:'dsb_autotoll_b',b:'dsb',n:'Autotoll UnionPay Diamond (company)',k:'business',base:{},e:[],nr:'it’s a business card for company spending'}
+];
+
+/* Cash on top of the miles for a return trip starting in Hong Kong, HK$ per person.
+   Departure tax: Civil Aviation Department (from 1 Oct 2025, age 12+). Security charge and airport construction fee: Airport Authority.
+   Fuel surcharges per flight: Cathay (from 1 Aug 2026, unchanged on 30 Nov 2026) and HK Express (tickets from 1 Dec 2026). */
+const HKFEE={apdt:200,psc:65,acf:{s:[90,160],l:[160,180]}};
+
+const FEE_ASOF='Fuel surcharges checked on 4 Dec 2026; airlines change them every few weeks.';
+
+/* Cathay fuel surcharge per flight for trips starting in Hong Kong: cn = Chinese Mainland; long = South West Pacific, North America, Europe, Middle East and Africa; sa = South Asian Sub-Continent and Kazakhstan; other = everything else */
+const CXFUEL={cn:198,long:1362,sa:633,other:339};
+
+/* HK Express fuel surcharge per flight from Hong Kong: by country, with airport exceptions */
+const UOFUEL={CN:198,TW:149,PH:149,JP:318,KR:318,MY:318,VN:149,TH:232};
+
+const UOFUEL_X={ISG:149,OKA:232,CJU:232,BKI:232,PQC:232,HKT:318};
+
+const ALERT0={listed:'2026-12-04',checked:'2026-12-12',items:[
+ {to:'LAX',s:'2026-11-26',e:'2026-12-29',m:27000,cur:1},
+ {to:'KHH',s:'2026-12-05',e:'2027-01-31',m:7000,cur:1},
+ {to:'WUH',s:'2026-12-05',e:'2027-01-31',m:7000,cur:1},
+ {to:'KTM',s:'2026-12-08',e:'2027-01-31',m:13000,cur:1},
+ {to:'MXP',s:'2026-12-26',e:'2027-01-29',m:27000,cur:1},
+ {to:'MUC',s:'2026-11-23',e:'2027-01-30',m:27000,when:'late-November'},
+ {to:'JFK',s:'2026-11-24',e:'2027-01-31',m:38000,when:'late-November'},
+ {to:'SGN',s:'2026-11-25',e:'2027-01-29',m:9000,when:'late-November'},
+ {to:'TAO',s:'2026-11-25',e:'2027-01-31',m:9000,when:'late-November'},
+ {to:'NKG',s:'2026-11-26',e:'2027-01-31',m:7000,when:'late-November'},
+ {to:'SFO',s:'2026-11-30',e:'2026-12-30',m:27000,when:'late-November'},
+ {to:'ALA',s:'2027-01-19',e:'2027-03-30',m:13000,when:'late-November'},
+ {to:'PEK',s:'2026-11-04',e:'2026-12-31',m:9000,when:'late-October'},
+ {to:'TFU',s:'2026-11-09',e:'2026-12-21',m:9000,when:'late-October'},
+ {to:'XIY',s:'2026-11-17',e:'2026-12-21',m:9000,when:'late-October'},
+ {to:'KUL',s:'2026-11-17',e:'2026-12-23',m:9000,when:'late-October'},
+ {to:'LAX',s:'2026-11-04',e:'2026-12-31',m:27000,when:'late-October'}]};
