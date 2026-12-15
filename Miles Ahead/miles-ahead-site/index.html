@@ -1501,7 +1501,7 @@ function renderCardsView(){const box=$('cvRes');if(!box)return;
   if(cc)blocks.push(cblock('over','Overseas: '+ccn,'Paying in shops in '+theC(cc)+', in the local currency.',cc,{trip:1}));
   for(const [k,t,s] of CATS2){if(k!=='over')blocks.push(cblock(k,t,s,null))}
   blocks.push(cblock('over',cc?'Overseas: anywhere else':'Overseas','Paying in shops abroad, in the local currency.',null,{html:ccList(cc)}));
-  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr||(CMODE==='miles'&&c.pg)).map(c=>c.nr?c:Object.assign({},c,{nr:'it earns '+PGOF(c).n+', not Asia Miles. Pick Best return to rank it at that programme’s value'}));
+  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr||(CMODE==='miles'&&c.pg)).map(c=>c.nr?c:Object.assign({},c,{nr:'it earns '+PGOF(c).n+', not Asia Miles (Best return ranks it)'}));
   if(!CSEL.size){box.innerHTML='<p class="cvhint">Tick the cards you have above. This then shows which of them to use for each kind of spending, with any promotion running today, how much to spend to get it and when it ends.</p>';}else
   box.innerHTML='<div class="cvgrid">'+blocks.join('')+gwBlock()+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
   renderLounges();
