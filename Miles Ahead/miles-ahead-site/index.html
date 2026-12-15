@@ -343,6 +343,13 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 .cvhead{padding-top:20px;padding-bottom:8px}
 .cvtrip{font-size:15.5px;background:var(--plane);border-radius:10px;padding:10px 14px;margin-bottom:14px}
 .cvtrip a{color:var(--acc);font-weight:600}
+.cvtripbox{background:var(--plane);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.cvtripbox .cvtrip{background:none;padding:0;margin:0 0 10px}
+.cvto{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;position:relative}
+.cvto label{font-weight:600;font-size:14.5px;color:var(--mute)}
+.cvto .srch{flex:1 1 220px;max-width:420px}
+.cvto .sugg{top:100%;left:0;right:auto;width:min(100%,520px)}
+.cvto button.ghost{min-height:44px;padding:8px 14px}
 .cvpin{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:4px;vertical-align:1px}
 .cvfold{border:1px solid var(--edge);border-radius:14px;background:var(--card)}
 .cvfold>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 18px;cursor:pointer;min-height:56px}
@@ -403,6 +410,19 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 .cvtip{margin-top:10px;font-size:13.5px;color:var(--mute);border-top:1px dashed var(--rule);padding-top:8px}
 .cvcc{margin-top:10px;font-size:14px;background:var(--plane);border-radius:8px;padding:8px 12px}
 .cvcc ul{margin:4px 0 0;padding-left:18px}
+.cvlg{margin-top:28px}
+.cvlg h2{font-size:clamp(22px,2.4vw,26px);margin:0 0 4px}
+.cvlg h3{font-size:16px;font-weight:600;margin:18px 0 6px;color:var(--mute)}
+.lgr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:12px 0;border-top:1px solid var(--rule)}
+.lgn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--plane);color:var(--mute);margin-top:2px}
+.lgr.top .lgn{background:var(--acc);color:#fff}
+.lgt{font-weight:600;line-height:1.3;display:flex;align-items:center;gap:8px}
+.lgg{text-align:right;font-weight:600;color:var(--acc);font-size:17px;line-height:1.25;white-space:nowrap}
+.lgg small{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.lgr .cvc{grid-column:2/-1}
+.lgmine{font-style:normal;font-size:12px;font-weight:600;background:var(--acc-soft);color:var(--acc);padding:1px 7px;border-radius:5px;white-space:nowrap}
+.cvgw .gwph{margin:6px 0 8px;font-size:15px}
+.cvgw ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
 @media(max-width:600px){.cvgrid{grid-template-columns:1fr}.cvfind{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0 14px 12px}.cvfind label{font-weight:600;font-size:14.5px;color:var(--mute)}.cvfind input{flex:1 1 220px;max-width:420px}
 .cvbanks{grid-template-columns:1fr;padding:0 10px 10px}.cvfold>summary{padding:12px 14px}.vtab{flex:1;justify-content:center;padding:0 6px;font-size:15px}.cvsel select{min-width:0;width:100%}.cvsel{flex:1 1 100%}.cvr{font-size:18px}}
 
@@ -502,7 +522,7 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 
 <div id="cardsView" hidden>
 <section class="band cvhead"><div class="wrap">
-  <div id="cvTrip"></div>
+  <div class="cvtripbox"><div id="cvTrip"></div><div class="to cvto"><label for="cvTo">Change destination</label><div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="cvTo" type="search" placeholder="City or country, e.g. Tokyo" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cvSug"></div><button type="button" class="ghost" id="cvAny">No trip</button><ul id="cvSug" class="sugg" role="listbox" hidden></ul></div></div>
   <details class="cvfold" id="cvFoldPick" open><summary><span class="cvst" id="cvPickT">Tick the cards you have</span><span class="cvcount" id="cvCount"></span><span class="cvact" aria-hidden="true"></span></summary>
     <div class="cvfind"><label for="cvFind">Find a card</label><input id="cvFind" type="search" placeholder="e.g. Cathay, Red, student, debit" autocomplete="off"></div>
     <div class="cvbanks" id="cvBanks"></div>
@@ -514,6 +534,7 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
     <div class="cvm"><span>Rank by</span><span class="seg2" id="cvMode" role="group" aria-label="Rank by"><button type="button" data-cm="value">Best return</button><button type="button" data-cm="miles">Asia Miles only</button></span></div>
   </div>
   <div id="cvRes"></div>
+  <div id="cvLounge"></div>
   <p class="note" id="cvSrc"></p>
 </div></section>
 </div>
@@ -1312,19 +1333,24 @@ function placCCsSafe(){try{return placeCCs()}catch(e){return []}}
 function renderPlan(){renderPlanForm();renderSeats();renderWatch();renderLocal();renderFees()}
 
 /* planner events */
-function setTarget(t){if(!t)t=anywhere();PL.target={type:t.type,key:t.key,label:t.label,sub:t.sub,codes:t.codes};PL.pick=t&&t.codes.length===1?t.codes[0]:null;$('plTo').value='';hideSug();savePlan();renderPlan();renderScale();$('plSeats').scrollIntoView({block:'nearest',behavior:'smooth'})}
-function hideSug(){$('plSug').hidden=true;$('plTo').setAttribute('aria-expanded','false')}
-function showSug(){
-  const q=$('plTo').value.trim().toLowerCase();if(!q){hideSug();return}
+/* one destination for both pages: PL.target is the only copy, so a change in Plan a trip or in Which card to use shows in the other */
+function setTarget(t,fromCards){if(!t)t=anywhere();PL.target={type:t.type,key:t.key,label:t.label,sub:t.sub,codes:t.codes};PL.pick=t&&t.codes.length===1?t.codes[0]:null;$('plTo').value='';$('cvTo').value='';hideSug();savePlan();renderPlan();renderScale();if(typeof CCTRY!=='undefined')CCTRY=null;if(VIEW)renderCardsView();if(!fromCards)$('plSeats').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function hideSug(){for(const [i,l] of [['plTo','plSug'],['cvTo','cvSug']]){$(l).hidden=true;$(i).setAttribute('aria-expanded','false')}}
+function showSug(e){const inp=e&&e.target&&e.target.id==='cvTo'?'cvTo':'plTo',lst=inp==='cvTo'?'cvSug':'plSug';
+  const q=$(inp).value.trim().toLowerCase();if(!q){hideSug();return}
   const words=q.split(/\s+/),its=searchItems().filter(i=>words.every(w=>i.hay.includes(w)||i.label.toLowerCase().includes(w)));
   const order={continent:0,region:1,country:2,metro:2.5,city:3};its.sort((a,b)=>{const pa=a.label.toLowerCase().startsWith(q)?0:1,pb=b.label.toLowerCase().startsWith(q)?0:1;return pa-pb||order[a.type]-order[b.type]});
   S.sug=its.slice(0,8);
-  $('plSug').innerHTML=S.sug.length?S.sug.map((i,n)=>'<li><button type="button" role="option" data-sug="'+n+'"><b>'+esc(i.label)+'</b><small>'+esc(i.type==='city'||i.type==='metro'?i.sub:i.type[0].toUpperCase()+i.type.slice(1)+' · '+i.sub)+'</small></button></li>').join(''):'<li class="none">No match. Try a city, country or region, or tap Anywhere.</li>';
-  $('plSug').hidden=false;$('plTo').setAttribute('aria-expanded','true');
+  $(lst).innerHTML=S.sug.length?S.sug.map((i,n)=>'<li><button type="button" role="option" data-sug="'+n+'"><b>'+esc(i.label)+'</b><small>'+esc(i.type==='city'||i.type==='metro'?i.sub:i.type[0].toUpperCase()+i.type.slice(1)+' · '+i.sub)+'</small></button></li>').join(''):'<li class="none">No match. Try a city, country or region, or tap Anywhere.</li>';
+  $(lst).hidden=false;$(inp).setAttribute('aria-expanded','true');
 }
 $('plTo').addEventListener('input',showSug);
 $('plTo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(S.sug&&S.sug[0])setTarget(S.sug[0])}if(e.key==='Escape')hideSug()});
 $('plSug').addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(b)setTarget(S.sug[Number(b.dataset.sug)])});
+$('cvTo').addEventListener('input',showSug);
+$('cvTo').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(S.sug&&S.sug[0])setTarget(S.sug[0],1)}if(e.key==='Escape')hideSug()});
+$('cvSug').addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(b)setTarget(S.sug[Number(b.dataset.sug)],1)});
+$('cvAny').addEventListener('click',()=>setTarget(anywhere(),1));
 document.addEventListener('click',e=>{if(!e.target.closest('.to'))hideSug()});
 $('plAny').addEventListener('click',()=>setTarget(anywhere()));
 $('plFrom').addEventListener('change',e=>{PL.from=e.target.value;if(PL.target){if(PL.target.type==='any')PL.target=anywhere();if(PL.pick===PL.from)PL.pick=null}savePlan();renderPlan();renderScale()});
@@ -1430,10 +1456,34 @@ function cblock(cat,title,sub,cc,extra){const ids=[...CSEL],mk=false,k=CATS2.fin
 function ccList(cc){const ids=[...CSEL],out=[],t=hkDay();
   for(const id of ids){const c=CBY[id];for(const o of c.e)if(o.c==='over'&&o.cc&&!o.capu&&!(cc&&o.cc.includes(cc))&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(CMODE!=='miles'||o.m))out.push('<li><b>'+esc(cName(c))+'</b>: '+esc(o.r!=null&&CMODE!=='miles'?pct(o.r):'HK$'+o.m+' a mile')+' in '+esc(o.cc.map(x=>CCN[x]||x).join(', '))+(o.cap?', up to HK$'+fmt(o.cap)+' '+PERW[o.per||'month']:'')+'</li>')}
   return out.length?'<div class="cvcc"><p><b>Better in some countries</b></p><ul>'+out.join('')+'</ul></div>':''}
+/* airport lounges: every card with a lounge benefit, ranked by how many people you can bring free */
+function loungeRow(L,i,mine){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
+  const nm=cs.length>1&&!mine?cs.map(cName).join(' or '):cName(c);
+  const big=L.g?(L.sh?'Up to '+L.g+' '+(L.g===1?'person':'people'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay',sub=L.g?(L.sh?'using your visits':'each visit'):'just you free';
+  const src=(L.src||[]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(' · ');
+  return '<div class="lgr'+(i===0?' top':'')+'"><span class="lgn" aria-hidden="true">'+(i+1)+'</span><div><div class="lgt">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<span>'+esc(nm)+(mine?' <i class="lgmine">Yours</i>':'')+'</span></div></div><div class="lgg">'+esc(big)+'<small>'+esc(sub)+'</small></div>'+
+   '<p class="cvc"><b>'+esc(L.prog)+'</b> · '+esc(L.visits)+(L.end&&L.end<'2099'?' · ends '+esc(dstr(L.end)):'')+'</p><p class="cvc">'+esc(L.cond)+(src?' · '+src:'')+'</p></div>'}
+let LGOPEN=null;
+function renderLounges(){const box=$('cvLounge');if(!box||typeof LOUNGE==='undefined')return;const t=hkDay();
+  const live=LOUNGE.filter(L=>!L.end||L.end>=t).sort((p,q)=>q.g-p.g||(p.sh?1:0)-(q.sh?1:0)||q.v-p.v);
+  const mine=live.filter(L=>L.ids.some(id=>CSEL.has(id))),rest=live.filter(L=>!mine.includes(L));
+  box.innerHTML='<section class="cvlg" aria-labelledby="lgH"><h2 id="lgH">Airport lounges</h2><p class="cvsub">Cards that get you into airport lounges, ranked by how many people you can bring in free. Where a guest uses one of your own passes or visits, it says so. Checked on '+esc(LOUNGE_ASOF)+' on the banks’ and lounges’ own pages, unless a source says otherwise.</p>'+
+   '<h3>Your cards</h3>'+(mine.length?mine.map((L,i)=>loungeRow(L,i,1)).join(''):'<p class="note" style="margin:0">'+(CSEL.size?'None of the cards you ticked comes with free lounge visits.':'Tick your cards above to see which of them get you into lounges.')+'</p>')+
+   '<details class="more" id="lgMore"'+((LGOPEN===null?!mine.length:LGOPEN)?' open':'')+'><summary>Other cards in Miles Ahead ('+rest.length+')</summary>'+rest.map((L,i)=>loungeRow(L,i,0)).join('')+'<p class="note">'+esc(LOUNGE_MORE)+'</p></details></section>'}
+/* Citi Global Wallet promotion: which phase is on and the next one */
+function gwBlock(){if(typeof CITIGW==='undefined')return '';const t=hkDay(),G=CITIGW,ph=G.phases,last=ph[ph.length-1][1];if(last<t)return '';
+  const cur=ph.findIndex(p=>p[0]<=t&&t<=p[1]),nx=ph.findIndex(p=>p[0]>t),fd=p=>dstr(p[0])+' to '+dstr(p[1]);
+  const mine=CARDS.filter(c=>/^citi_gw/.test(c.id)&&CSEL.has(c.id)).length;
+  return '<article class="cvcat cvgw"><span class="cvtag" style="background:var(--tagfg)">Citi Global Wallet</span><h3>'+esc(G.name)+'</h3><p class="cvsub">For foreign currency spending on a Citibank Debit Mastercard. Prizes, not cash back.</p>'+
+   '<p class="gwph">'+(cur>=0?'<b>Now: Phase '+(cur+1)+'</b>, '+esc(fd(ph[cur]))+'.':'')+(nx>=0?' <b>Next: Phase '+(nx+1)+'</b>, '+esc(fd(ph[nx]))+'. Register again for it.':' This is the last phase.')+'</p>'+
+   '<ul>'+G.tiers.map(x=>'<li>Spend <b>'+esc(x[0])+'</b>'+(/phases/.test(x[0])?'':' in a phase')+': '+esc(x[1])+', '+esc(x[2])+'</li>').join('')+'</ul>'+
+   '<p class="cvc" style="margin-top:8px">Register for each phase in the Citi Mobile app under Get More, then turn on Global Wallet. Only for customers shown the offer banner in the app. '+esc(G.last)+'</p>'+
+   '<p class="cvc"><a href="'+esc(G.src)+'" target="_blank" rel="noopener">Citibank</a>, checked '+esc(G.asof)+(mine?'':' · Tick your Global Wallet card above if you have one')+'</p></article>'}
 function renderCardsView(){const box=$('cvRes');if(!box)return;
   const tc=tripCC(),cc=CCTRY===null?tc:CCTRY||null,ccn=cc?CCN[cc]||cc:'';
   const tl=PL.target?(PL.pick&&APX[PL.pick]?APX[PL.pick].city:PL.target.label):'';
-  $('cvTrip').innerHTML=tc?'<p class="cvtrip"><span class="cvpin" aria-hidden="true"></span> Your trip: <b>'+esc(tl)+', '+esc(CCN[tc]||tc)+'</b>. Cards for '+esc(theC(tc))+' come first. <a href="#plan">Change trip</a></p>':'<p class="cvtrip"><span class="cvpin" aria-hidden="true"></span>Pick where you’re going in <a href="#plan">Plan a trip</a> and the best cards for that country come first here.</p>';
+  const pin='<span class="cvpin" aria-hidden="true"></span> ',more=' <a href="#plan">Plan this trip</a>';
+  $('cvTrip').innerHTML='<p class="cvtrip">'+(tc?pin+'Your trip: <b>'+esc(tl)+', '+esc(CCN[tc]||tc)+'</b>. Cards for '+esc(theC(tc))+' come first.'+more:PL.target&&PL.target.type!=='any'?pin+'Your trip: <b>'+esc(tl)+'</b>. Pick one country or city to see the best cards there first.'+more:pin+'No trip picked. Type where you’re going and the best cards for that country come first. It’s the same destination as in Plan a trip.')+'</p>';
   const KL={student:'Student',uni:'University',debit:'Debit',cobrand:'Co-brand',business:'Business'},fq=CFIND.trim().toLowerCase(),fm=c=>!fq||(bankOf(c.b)[1]+' '+(bankOf(c.b)[4]||'')+' '+c.n+' '+(KL[c.k]||'')).toLowerCase().includes(fq);
   $('cvBanks').innerHTML=BANKS2.map(b=>{const all=CARDS.filter(c=>c.b===b[0]);if(!all.length)return '';
     let top=CTOP.map(id=>CBY[id]).filter(c=>c&&c.b===b[0]);for(const c of all)if(top.length<3&&!top.includes(c))top.push(c);
@@ -1454,7 +1504,8 @@ function renderCardsView(){const box=$('cvRes');if(!box)return;
   blocks.push(cblock('over',cc?'Overseas: anywhere else':'Overseas','Paying in shops abroad, in the local currency.',null,{html:ccList(cc)}));
   const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr);
   if(!CSEL.size){box.innerHTML='<p class="cvhint">Tick the cards you have above. This then shows which of them to use for each kind of spending, with any promotion running today, how much to spend to get it and when it ends.</p>';}else
-  box.innerHTML='<div class="cvgrid">'+blocks.join('')+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
+  box.innerHTML='<div class="cvgrid">'+blocks.join('')+gwBlock()+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
+  renderLounges();
   $('cvSrc').innerHTML='Rates, limits and conditions come from each bank’s own pages and terms where they could be found, and otherwise from Hong Kong card comparison sites. Each result names its source. Checked on '+CARDS_ASOF+'. Banks change them often, so check your bank’s app before a big spend. '+(CMODE==='miles'?'Ranked by Asia Miles for each dollar, counting foreign currency fees.':'Ranked by what you get back, counting a mile as HK$'+MILEV.toFixed(2)+' and taking off foreign currency fees abroad.')+' Promotions count only between their start and end dates, so a card falls back to its standard rate once a promotion ends. Welcome offers for new customers aren’t included.'}
 function saveCards(){CTOUCH=true;ls.set(CKEY,JSON.stringify([...CSEL]));if(S.mode==='db'&&S.db&&S.uid){S.db.collection('data/users/'+S.uid).doc('cards').set({ids:[...CSEL],updatedAt:new Date().toISOString()}).catch(()=>{})}}
 $('cardsView').addEventListener('click',e=>{const ch=e.target.closest('[data-card]');if(ch){const id=ch.dataset.card;CSEL.has(id)?CSEL.delete(id):CSEL.add(id);saveCards();renderCardsView();const n=document.querySelector('[data-card="'+id+'"]');if(n)n.focus();return}
@@ -1462,6 +1513,7 @@ $('cardsView').addEventListener('click',e=>{const ch=e.target.closest('[data-car
   const m=e.target.closest('[data-cm]');if(m){CMODE=m.dataset.cm;ls.set('miles-ahead-cmode',CMODE);renderCardsView();return}
   const a=e.target.closest('a[href="#plan"]');if(a){e.preventDefault();location.hash='';route();$('plan').scrollIntoView({block:'start'})}});
 $('cvFind').addEventListener('input',e=>{CFIND=e.target.value;renderCardsView()});
+$('cvLounge').addEventListener('toggle',e=>{if(e.target.id==='lgMore')LGOPEN=e.target.open},true);
 $('cvCty').addEventListener('change',e=>{const v=e.target.value;CCTRY=v==='__trip'?null:v;renderCardsView()});
 /* two pages in one: #cards shows the card page, anything else the trip planner */
 let VIEW=null;
