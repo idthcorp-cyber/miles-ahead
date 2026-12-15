@@ -1459,7 +1459,7 @@ function ccList(cc){const ids=[...CSEL],out=[],t=hkDay();
 /* airport lounges: every card with a lounge benefit, ranked by how many people you can bring free */
 function loungeRow(L,i,mine){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
   const nm=cs.length>1&&!mine?cs.map(cName).join(' or '):cName(c);
-  const big=L.g?(L.sh?'Up to '+L.g+' '+(L.g===1?'person':'people'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay',sub=L.g?(L.sh?'using your visits':'each visit'):'just you free';
+  const big=L.g?(L.sh?'Up to '+L.g+' guest'+(L.g===1?'':'s'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay',sub=L.g?(L.sh?'using your visits':'each visit'):'just you free';
   const src=(L.src||[]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(' · ');
   return '<div class="lgr'+(i===0?' top':'')+'"><span class="lgn" aria-hidden="true">'+(i+1)+'</span><div><div class="lgt">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<span>'+esc(nm)+(mine?' <i class="lgmine">Yours</i>':'')+'</span></div></div><div class="lgg">'+esc(big)+'<small>'+esc(sub)+'</small></div>'+
    '<p class="cvc"><b>'+esc(L.prog)+'</b> · '+esc(L.visits)+(L.end&&L.end<'2099'?' · ends '+esc(dstr(L.end)):'')+'</p><p class="cvc">'+esc(L.cond)+(src?' · '+src:'')+'</p></div>'}
