@@ -1439,9 +1439,16 @@ function cval(o,c,cat){const fx=cat==='over'?fxOf(c,o):0;if(CMODE==='miles')retu
 function coffers(c,cat,cc){const t=hkDay();
   const xs=c.e.filter(o=>o.c===cat&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(o.cc?!!cc&&o.cc.includes(cc):true)&&!(o.not&&cc&&o.not.includes(cc)));
   const b=(cat==='over'&&c.bo)||c.base||{};if(b.r!=null||b.m!=null)xs.push({c:cat,r:b.r,m:b.m,min:b.min,base:1,s:b.s});
+  if(cat==='over'&&isGW(c))xs.push({c:cat,r:0,gw:1});
   return xs.map(o=>({o,c,v:cval(o,c,cat)})).filter(x=>x.v!=null)}
 function cladder(ids,cat,cc,n){let xs=[];for(const id of ids)xs=xs.concat(coffers(CBY[id],cat,cc));xs.sort((p,q)=>q.v-p.v||(capd(p.o)?1:0)-(capd(q.o)?1:0));
-  const out=[];for(const x of xs){if(out.length&&!capd(out[out.length-1].o))break;if(out.some(y=>y.c.id===x.c.id&&(!capd(y.o)||y.o===x.o)))continue;out.push(x);if(out.length>=(n||4))break}return out}
+  const out=[];for(const x of xs){if(out.length&&!capd(out[out.length-1].o))break;if(out.some(y=>y.c.id===x.c.id&&(!capd(y.o)||y.o===x.o)))continue;out.push(x);if(out.length>=(n||4))break}
+  for(const x of xs)if(x.o.gw&&!out.includes(x))out.push(x);return out}
+const gwOn=()=>typeof CITIGW!=='undefined'&&CITIGW.phases[CITIGW.phases.length-1][1]>=hkDay(),isGW=c=>/^citi_gw/.test(c.id)&&gwOn();
+function gwStep(x){const c=x.c,t=hkDay(),G=CITIGW,ph=G.phases,cur=ph.findIndex(p=>p[0]<=t&&t<=p[1]),nx=ph.findIndex(p=>p[0]>t);
+  const P=[(cur>=0?pill('Phase '+(cur+1)+' ends '+sdt(ph[cur][1]),'hot'):''),(nx>=0?pill('Next: '+sdt(ph[nx][0])+' to '+sdt(ph[nx][1])):''),pill('Min spend HK$10,000 a phase','hot'),pill('Register each phase','hot'),pill('No FX fee','dim'),pill('Prizes, not cash back','dim')];
+  const T=G.tiers.map(z=>'Spend '+z[0]+(/phases/.test(z[0])?'':' in a phase')+': '+z[1]+', '+z[2]+'.').concat(['Register for each phase in the Citi Mobile app under Get More, then turn on Global Wallet. Only for customers shown the offer banner in the app.','Ranked as 0% back, since the prizes aren’t guaranteed.',G.last]);
+  return '<li><div class="cvl1">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<b class="cvn">'+esc(cName(c))+'</b><span class="cvr">Prizes</span></div><div class="cvpills">'+P.join('')+'</div>'+cdet(T,'<a href="'+esc(G.src)+'" target="_blank" rel="noopener">Citibank</a>, checked '+esc(G.asof))+'</li>'}
 function crate(x,cat){const o=x.o,c=x.c,fx=cat==='over'?fxOf(c,o):0,useM=CMODE==='miles'||o.r==null;
   const main=useM?'HK$'+o.m+'/'+munit(c):pct(o.r);
   const alt=!useM&&o.m?'or HK$'+o.m+' a '+munit(c):useM&&o.r!=null?'or '+pct(o.r)+' cash back':CMODE!=='miles'&&o.m?'worth about '+pct(MVAL(c)/o.m*100)+(c.pg?', counting a'+(/^[AEIOU]/.test(munit(c))?'n ':' ')+munit(c)+' as HK$'+MVAL(c).toFixed(3):''):'';
@@ -1453,7 +1460,7 @@ const pill=(t,k)=>'<span class="cvp'+(k?' '+k:'')+'">'+esc(t)+'</span>';
 const cdet=(txt,src)=>(txt.length||src)?'<details class="cvdet"><summary>Details</summary>'+txt.map(t=>'<p>'+esc(t)+'</p>').join('')+(src?'<p>Source: '+src+'</p>':'')+'</details>':'';
 function cconds(x){const o=x.o,c=x.c,xs=[];if(o.min)xs.push('Needs HK$'+fmt(o.min)+' a month on this card');if(o.tx)xs.push('HK$'+fmt(o.tx)+' or more per purchase');if(o.reg)xs.push('Register first');
   if(o.end)xs.push((o.promo?'Promotion ends ':'Until ')+dstr(o.end));if(o.not===EEA)xs.push('Not in Europe’s EEA countries');if(o.note)xs.push(o.note);if(o.base&&c.note)xs.push(c.note);return xs}
-function cstep(x,i,cat,mk){const o=x.o,c=x.c,r=crate(x,cat),per=PERW[o.per||'month'];
+function cstep(x,i,cat,mk){if(x.o.gw)return gwStep(x);const o=x.o,c=x.c,r=crate(x,cat),per=PERW[o.per||'month'];
   const sh=o.share?[...new Set(c.e.filter(e=>e.share===o.share&&e.c!==cat).map(e=>(t=>t==='Shops in Hong Kong'?'shops in Hong Kong':t.toLowerCase())(CATS2.find(k=>k[0]===e.c)[1])))]:[];
   const P=[];
   P.push(pill(o.cap?(i===0?'First ':'Next ')+'HK$'+fmt(o.cap)+' '+per:o.capu?'Up to bank’s monthly limit':i===0?'No limit':'Everything else'));
@@ -1486,13 +1493,24 @@ function ccList(cc){const ids=[...CSEL],out=[],t=hkDay();
   for(const id of ids){const c=CBY[id];for(const o of c.e)if(o.c==='over'&&o.cc&&!o.capu&&!(cc&&o.cc.includes(cc))&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(CMODE!=='miles'||(o.m&&!c.pg)))out.push('<li><b>'+esc(cName(c))+'</b>: '+esc(o.r!=null&&CMODE!=='miles'?pct(o.r):'HK$'+o.m+' a '+munit(c))+' in '+esc(o.cc.map(x=>CCN[x]||x).join(', '))+(o.cap?', up to HK$'+fmt(o.cap)+' '+PERW[o.per||'month']:'')+'</li>')}
   return out.length?'<div class="cvcc"><p><b>Better in some countries</b></p><ul>'+out.join('')+'</ul></div>':''}
 /* airport lounges: every card with a lounge benefit, ranked by how many people you can bring free */
+function loungeLi(L){const cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
+  const nm=cs.filter(x=>CSEL.has(x.id)).map(cName).join(' and ')||cName(c);
+  const big=L.g?(L.sh?'Up to '+L.g+' guest'+(L.g===1?'':'s'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay';
+  const src=(L.src||[]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(' · ');
+  return '<li><div class="cvl1">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<b class="cvn">'+esc(nm)+'</b><span class="cvr">'+esc(big)+'</span></div>'+
+   '<div class="cvpills">'+pill(L.prog)+pill(L.visits,'dim')+(L.g&&L.sh?pill('Guests use your visits','dim'):'')+(L.end&&L.end<'2099'?pill('Ends '+sdt(L.end),'hot'):'')+'</div>'+cdet([L.cond],src)+'</li>'}
+function loungeBlock(){if(typeof LOUNGE==='undefined')return '';const t=hkDay();
+  const mine=LOUNGE.filter(L=>(!L.end||L.end>=t)&&L.ids.some(id=>CSEL.has(id))).sort((p,q)=>q.g-p.g||(p.sh?1:0)-(q.sh?1:0)||q.v-p.v);
+  return '<article class="cvcat"><h3>Airport lounges</h3><p class="cvsub">Most free guests first.</p>'+
+   (mine.length?'<ol class="cvlad">'+mine.map(loungeLi).join('')+'</ol>':'<p class="note">None of your cards comes with free lounge visits.</p>')+
+   '<p class="cvtip">Lounge benefits checked '+esc(LOUNGE_ASOF)+'.</p></article>'}
 function loungeRow(L,i){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
   const nm=cs.filter(x=>CSEL.has(x.id)).map(cName).join(' and ')||cName(c);
   const big=L.g?(L.sh?'Up to '+L.g+' guest'+(L.g===1?'':'s'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay',sub=L.g?(L.sh?'using your visits':'each visit'):'just you free';
   const src=(L.src||[]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(' · ');
   return '<div class="lgr'+(i===0?' top':'')+'"><span class="lgn" aria-hidden="true">'+(i+1)+'</span><div><div class="lgt">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<span>'+esc(nm)+'</span></div></div><div class="lgg">'+esc(big)+'<small>'+esc(sub)+'</small></div>'+
    '<div class="cvpills">'+pill(L.prog)+pill(L.visits,'dim')+(L.end&&L.end<'2099'?pill('Ends '+sdt(L.end),'hot'):'')+'</div>'+cdet([L.cond],src)+'</div>'}
-function renderLounges(){const box=$('cvLounge');if(!box||typeof LOUNGE==='undefined')return;const t=hkDay();
+function renderLounges(){const box=$('cvLounge');if(box)box.innerHTML='';return;const t=hkDay();
   if(!CSEL.size){box.innerHTML='';return}
   const mine=LOUNGE.filter(L=>(!L.end||L.end>=t)&&L.ids.some(id=>CSEL.has(id))).sort((p,q)=>q.g-p.g||(p.sh?1:0)-(q.sh?1:0)||q.v-p.v);
   box.innerHTML='<section class="cvlg" aria-labelledby="lgH"><h2 id="lgH">Airport lounges</h2><p class="cvsub">Your ticked cards, most free guests first. Checked '+esc(LOUNGE_ASOF)+'.</p>'+
@@ -1528,9 +1546,9 @@ function renderCardsView(){const box=$('cvRes');if(!box)return;
   if(cc)blocks.push(cblock('over','Overseas: '+ccn,'Shops in '+theC(cc)+', in local currency.',cc,{trip:1}));
   for(const [k,t,s] of CATS2){if(k!=='over')blocks.push(cblock(k,t,s,null))}
   blocks.push(cblock('over',cc?'Overseas: anywhere else':'Overseas','Shops abroad, in local currency.',null,{html:ccList(cc)}));
-  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr||(CMODE==='miles'&&c.pg)).map(c=>c.nr?c:Object.assign({},c,{nr:'it earns '+PGOF(c).n+', not Asia Miles (Best return ranks it)'}));
+  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>!(isGW(c)&&CMODE!=='miles')).filter(c=>c.nr||(CMODE==='miles'&&c.pg)).map(c=>c.nr?c:Object.assign({},c,{nr:'it earns '+PGOF(c).n+', not Asia Miles (Best return ranks it)'}));
   if(!CSEL.size){box.innerHTML='<p class="cvhint">Tick your cards above to see which one to use for each kind of spending.</p>';}else
-  box.innerHTML='<div class="cvgrid">'+blocks.join('')+gwBlock()+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
+  box.innerHTML='<div class="cvgrid">'+blocks.join('')+loungeBlock()+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
   renderLounges();
   $('cvSrc').innerHTML='Each result links its source. Checked '+CARDS_ASOF+'; banks change rates often. '+(CMODE==='miles'?'Ranked by Asia Miles per dollar, after FX fees.':'Ranked by value back, counting an Asia Mile as HK$'+MILEV.toFixed(2)+', after FX fees.'+pgNote())+' Promotions count only while running. Welcome offers not included.'}
 function pgNote(){if(typeof MILEPROG==='undefined')return '';const am=MILEPROG.am,ps=[...new Set([...CSEL].map(id=>CBY[id].pg).filter(Boolean))];if(!ps.length)return '';
