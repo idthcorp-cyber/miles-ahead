@@ -391,7 +391,7 @@ const CITIGW={asof:'15 Dec 2026',name:'Winter Citibank Global Wallet Foreign Cur
    val: what the offer is worth by tier; a card takes the first value at or below its own tier. */
 const NETPROMO_ASOF='15 Dec 2026';
 const NETMAP={hsbc_red:{n:'mc',t:'m'},hsbc_em:{n:'visa',t:'vs'},citi_pm:{n:'mc',t:'w'},citi_pr:{n:'mc',t:'we'},
- citi_gw_cp:{n:'mc',t:'m'},citi_gw_cg:{n:'mc',t:'m'},citi_gw_cpc:{n:'mc',t:'m'},mox:{n:'mc',t:'m'},mox_am:{n:'mc',t:'m'}};
+ citi_gw_cp:{n:'mc',t:'m'},citi_gw_cg:{n:'mc',t:'m'},citi_gw_cpc:{n:'mc',t:'m'},mox:{n:'mc',t:'m'},mox_am:{n:'mc',t:'m'},dsb_ba:{n:'visa',t:'vp'}};
 const NETPROMO=[
  {id:'gigsky',net:'visa',t:'GigSky travel eSIM',start:'2026-12-09',end:'2029-11-30',
   val:{vip:'50GB free',vi:'25GB free',vs:'3GB free',vp:'1GB free',vg:'1GB free',v:'1GB free'},
