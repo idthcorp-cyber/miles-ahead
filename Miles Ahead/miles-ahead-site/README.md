@@ -13,6 +13,7 @@ A static copy of the Miles Ahead page, ready for Netlify. No build step.
   - Cathay's award alert list: `ALERT0`
   - Airport lounge access by card: `LOUNGE`, `LOUNGE_ASOF`
   - Citi Global Wallet promotion phases: `CITIGW`
+  - What other airlines' miles count as next to an Asia Mile on the cards page: `MILEPROG`, `MILEPROG_ASOF` (a card that earns them has `pg` set to the programme)
 - `data/seats.json`: seat counts from the weekly seat check (empty for now).
 - `map/*.json`: country outlines for the shop map.
 

@@ -1420,16 +1420,18 @@ const tripCC=()=>{if(!PL.target)return null;const cs=PL.pick?[PL.pick]:tgtCodes(
 const theC=k=>(['CN','US','GB','AE','PH','NL'].includes(k)?'the ':'')+(CCN[k]||k);
 const PERW={month:'a month',quarter:'a quarter',half:'every six months',year:'a year'};
 const pct=v=>(Math.round(v*100)/100)+'%';
-function cval(o,c,cat){const fx=cat==='over'?fxOf(c,o):0;if(CMODE==='miles')return o.m?100/(o.m*(1+fx/100)):null;const v=o.r!=null?o.r:o.m?MILEV/o.m*100:null;return v==null?null:v-fx}
+/* other airlines' miles count at their programme's general value next to an Asia Mile (MILEPROG in data/offers.js) */
+const PGOF=c=>(typeof MILEPROG!=='undefined'&&MILEPROG[c.pg||'am'])||{n:'Asia Miles',u:'Asia Mile',c:1.3},MVAL=c=>c.pg?MILEV*PGOF(c).c/PGOF({}).c:MILEV,munit=c=>c.pg?PGOF(c).u:'mile';
+function cval(o,c,cat){const fx=cat==='over'?fxOf(c,o):0;if(CMODE==='miles')return o.m&&!c.pg?100/(o.m*(1+fx/100)):null;const v=o.r!=null?o.r:o.m?MVAL(c)/o.m*100:null;return v==null?null:v-fx}
 function coffers(c,cat,cc){const t=hkDay();
   const xs=c.e.filter(o=>o.c===cat&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(o.cc?!!cc&&o.cc.includes(cc):true)&&!(o.not&&cc&&o.not.includes(cc)));
-  const b=(cat==='over'&&c.bo)||c.base||{};if(b.r!=null||b.m!=null)xs.push({c:cat,r:b.r,m:b.m,min:b.min,base:1});
+  const b=(cat==='over'&&c.bo)||c.base||{};if(b.r!=null||b.m!=null)xs.push({c:cat,r:b.r,m:b.m,min:b.min,base:1,s:b.s});
   return xs.map(o=>({o,c,v:cval(o,c,cat)})).filter(x=>x.v!=null)}
 function cladder(ids,cat,cc,n){let xs=[];for(const id of ids)xs=xs.concat(coffers(CBY[id],cat,cc));xs.sort((p,q)=>q.v-p.v||(capd(p.o)?1:0)-(capd(q.o)?1:0));
   const out=[];for(const x of xs){if(out.length&&!capd(out[out.length-1].o))break;if(out.some(y=>y.c.id===x.c.id&&(!capd(y.o)||y.o===x.o)))continue;out.push(x);if(out.length>=(n||4))break}return out}
 function crate(x,cat){const o=x.o,c=x.c,fx=cat==='over'?fxOf(c,o):0,useM=CMODE==='miles'||o.r==null;
-  const main=useM?'HK$'+o.m+'/mile':pct(o.r);
-  const alt=!useM&&o.m?'or HK$'+o.m+' a mile':useM&&o.r!=null?'or '+pct(o.r)+' cash back':CMODE!=='miles'&&o.m?'worth about '+pct(MILEV/o.m*100):'';
+  const main=useM?'HK$'+o.m+'/'+munit(c):pct(o.r);
+  const alt=!useM&&o.m?'or HK$'+o.m+' a '+munit(c):useM&&o.r!=null?'or '+pct(o.r)+' cash back':CMODE!=='miles'&&o.m?'worth about '+pct(MVAL(c)/o.m*100)+(c.pg?', counting a'+(/^[AEIOU]/.test(munit(c))?'n ':' ')+munit(c)+' as HK$'+MVAL(c).toFixed(3):''):'';
   const fee=cat!=='over'?'':fx?fx+'% foreign currency fee'+(!useM?', so '+pct(o.r-fx)+' after it':''):'No foreign currency fee';
   return {main,alt,fee,useM}}
 const isPromo=o=>!!(o.promo||o.end);
@@ -1437,7 +1439,7 @@ function cconds(x){const o=x.o,c=x.c,xs=[];if(o.min)xs.push('Needs HK$'+fmt(o.mi
   if(o.end)xs.push((o.promo?'Promotion ends ':'Until ')+dstr(o.end));if(o.not===EEA)xs.push('Not in Europe’s EEA countries');if(o.note)xs.push(o.note);if(o.base&&c.note)xs.push(c.note);return xs}
 function cstep(x,i,cat,mk){const o=x.o,r=crate(x,cat),per=PERW[o.per||'month'];
   const sh=o.share?[...new Set(x.c.e.filter(e=>e.share===o.share&&e.c!==cat).map(e=>(t=>t==='Shops in Hong Kong'?'shops in Hong Kong':t.toLowerCase())(CATS2.find(k=>k[0]===e.c)[1])))]:[];
-  const earn=o.cap?(r.useM?'up to '+fmt(o.cap/o.m)+' miles':'earns up to HK$'+fmt(o.cap*o.r/100)):'';
+  const earn=o.cap?(r.useM?'up to '+fmt(o.cap/o.m)+' '+(x.c.pg?PGOF(x.c).n:'miles'):'earns up to HK$'+fmt(o.cap*o.r/100)):'';
   const lim=mk?(o.cap?'Up to HK$'+fmt(o.cap)+' '+per:o.capu?'Up to a monthly limit':'No limit'):o.cap?(i===0?'Use it for the first ':'Then the next ')+'HK$'+fmt(o.cap)+' '+per:o.capu?(i===0?'Use it':'Then use it')+' up to the bank’s monthly limit':i===0?'No limit':'Then use it for everything else';
   const cs=cconds(x),src=CSRC[o.s],a=src?'<a href="'+esc(src[0])+'" target="_blank" rel="noopener">'+esc(src[1])+'</a>':'';
   return '<li><div class="cvl1">'+(CARDIMG[x.c.id]?cimg(x.c,1):cbadge(x.c.b))+'<b class="cvn">'+esc(cName(x.c))+(isPromo(o)?' <span class="cvpromo">Promotion</span>':'')+'</b><span class="cvr">'+esc(r.main)+'</span></div>'+
@@ -1453,7 +1455,7 @@ function cblock(cat,title,sub,cc,extra){const ids=[...CSEL],mk=false,k=CATS2.fin
    (lad.length?'<ol class="cvlad'+(mk?' cvmk':'')+'">'+lad.map((x,i)=>cstep(x,i,cat,mk)).join('')+'</ol>':'<p class="note">None of your cards earns '+(CMODE==='miles'?'Asia Miles':'anything')+' here.</p>')+
    miss+(extra&&extra.html||'')+(k&&k[3]?'<p class="cvtip">'+esc(k[3])+'</p>':'')+'</article>'}
 function ccList(cc){const ids=[...CSEL],out=[],t=hkDay();
-  for(const id of ids){const c=CBY[id];for(const o of c.e)if(o.c==='over'&&o.cc&&!o.capu&&!(cc&&o.cc.includes(cc))&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(CMODE!=='miles'||o.m))out.push('<li><b>'+esc(cName(c))+'</b>: '+esc(o.r!=null&&CMODE!=='miles'?pct(o.r):'HK$'+o.m+' a mile')+' in '+esc(o.cc.map(x=>CCN[x]||x).join(', '))+(o.cap?', up to HK$'+fmt(o.cap)+' '+PERW[o.per||'month']:'')+'</li>')}
+  for(const id of ids){const c=CBY[id];for(const o of c.e)if(o.c==='over'&&o.cc&&!o.capu&&!(cc&&o.cc.includes(cc))&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(CMODE!=='miles'||(o.m&&!c.pg)))out.push('<li><b>'+esc(cName(c))+'</b>: '+esc(o.r!=null&&CMODE!=='miles'?pct(o.r):'HK$'+o.m+' a '+munit(c))+' in '+esc(o.cc.map(x=>CCN[x]||x).join(', '))+(o.cap?', up to HK$'+fmt(o.cap)+' '+PERW[o.per||'month']:'')+'</li>')}
   return out.length?'<div class="cvcc"><p><b>Better in some countries</b></p><ul>'+out.join('')+'</ul></div>':''}
 /* airport lounges: every card with a lounge benefit, ranked by how many people you can bring free */
 function loungeRow(L,i){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
@@ -1499,11 +1501,13 @@ function renderCardsView(){const box=$('cvRes');if(!box)return;
   if(cc)blocks.push(cblock('over','Overseas: '+ccn,'Paying in shops in '+theC(cc)+', in the local currency.',cc,{trip:1}));
   for(const [k,t,s] of CATS2){if(k!=='over')blocks.push(cblock(k,t,s,null))}
   blocks.push(cblock('over',cc?'Overseas: anywhere else':'Overseas','Paying in shops abroad, in the local currency.',null,{html:ccList(cc)}));
-  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr);
+  const nr=[...CSEL].map(id=>CBY[id]).filter(c=>c.nr||(CMODE==='miles'&&c.pg)).map(c=>c.nr?c:Object.assign({},c,{nr:'it earns '+PGOF(c).n+', not Asia Miles. Pick Best return to rank it at that programme’s value'}));
   if(!CSEL.size){box.innerHTML='<p class="cvhint">Tick the cards you have above. This then shows which of them to use for each kind of spending, with any promotion running today, how much to spend to get it and when it ends.</p>';}else
   box.innerHTML='<div class="cvgrid">'+blocks.join('')+gwBlock()+'</div>'+(nr.length?'<p class="note">Not ranked here: '+nr.map(c=>esc(cName(c))+', because '+esc(c.nr)).join('; ')+'.</p>':'');
   renderLounges();
-  $('cvSrc').innerHTML='Rates, limits and conditions come from each bank’s own pages and terms where they could be found, and otherwise from Hong Kong card comparison sites. Each result names its source. Checked on '+CARDS_ASOF+'. Banks change them often, so check your bank’s app before a big spend. '+(CMODE==='miles'?'Ranked by Asia Miles for each dollar, counting foreign currency fees.':'Ranked by what you get back, counting a mile as HK$'+MILEV.toFixed(2)+' and taking off foreign currency fees abroad.')+' Promotions count only between their start and end dates, so a card falls back to its standard rate once a promotion ends. Welcome offers for new customers aren’t included.'}
+  $('cvSrc').innerHTML='Rates, limits and conditions come from each bank’s own pages and terms where they could be found, and otherwise from Hong Kong card comparison sites. Each result names its source. Checked on '+CARDS_ASOF+'. Banks change them often, so check your bank’s app before a big spend. '+(CMODE==='miles'?'Ranked by Asia Miles for each dollar, counting foreign currency fees.':'Ranked by what you get back, counting an Asia Mile as HK$'+MILEV.toFixed(2)+' and taking off foreign currency fees abroad.'+pgNote())+' Promotions count only between their start and end dates, so a card falls back to its standard rate once a promotion ends. Welcome offers for new customers aren’t included.'}
+function pgNote(){if(typeof MILEPROG==='undefined')return '';const am=MILEPROG.am,ps=[...new Set([...CSEL].map(id=>CBY[id].pg).filter(Boolean))];if(!ps.length)return '';
+  return ' Other airlines’ miles count at their programme’s general value next to an Asia Mile ('+am.c+' US cents, <a href="'+esc(am.src[0])+'" target="_blank" rel="noopener">'+esc(am.src[1])+'</a>): '+ps.map(k=>{const p=MILEPROG[k];return '1 '+esc(p.u)+' is '+p.c+' cents, so HK$'+(MILEV*p.c/am.c).toFixed(3)+' (<a href="'+esc(p.src[0])+'" target="_blank" rel="noopener">'+esc(p.src[1])+'</a>)'}).join('; ')+'. Values checked on '+MILEPROG_ASOF+'.'}
 function saveCards(){CTOUCH=true;ls.set(CKEY,JSON.stringify([...CSEL]));if(S.mode==='db'&&S.db&&S.uid){S.db.collection('data/users/'+S.uid).doc('cards').set({ids:[...CSEL],updatedAt:new Date().toISOString()}).catch(()=>{})}}
 $('cardsView').addEventListener('click',e=>{const ch=e.target.closest('[data-card]');if(ch){const id=ch.dataset.card;CSEL.has(id)?CSEL.delete(id):CSEL.add(id);saveCards();renderCardsView();const n=document.querySelector('[data-card="'+id+'"]');if(n)n.focus();return}
   const mo=e.target.closest('[data-more]');if(mo){const b=mo.dataset.more;CMORE.has(b)?CMORE.delete(b):CMORE.add(b);renderCardsView();const n=document.querySelector('[data-more="'+b+'"]');if(n)n.focus();return}
