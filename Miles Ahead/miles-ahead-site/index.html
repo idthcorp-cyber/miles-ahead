@@ -420,7 +420,6 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 .lgg{text-align:right;font-weight:600;color:var(--acc);font-size:17px;line-height:1.25;white-space:nowrap}
 .lgg small{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
 .lgr .cvc{grid-column:2/-1}
-.lgmine{font-style:normal;font-size:12px;font-weight:600;background:var(--acc-soft);color:var(--acc);padding:1px 7px;border-radius:5px;white-space:nowrap}
 .cvgw .gwph{margin:6px 0 8px;font-size:15px}
 .cvgw ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
 @media(max-width:600px){.cvgrid{grid-template-columns:1fr}.cvfind{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:0 14px 12px}.cvfind label{font-weight:600;font-size:14.5px;color:var(--mute)}.cvfind input{flex:1 1 220px;max-width:420px}
@@ -1457,19 +1456,17 @@ function ccList(cc){const ids=[...CSEL],out=[],t=hkDay();
   for(const id of ids){const c=CBY[id];for(const o of c.e)if(o.c==='over'&&o.cc&&!o.capu&&!(cc&&o.cc.includes(cc))&&(!o.end||o.end>=t)&&(!o.start||o.start<=t)&&(CMODE!=='miles'||o.m))out.push('<li><b>'+esc(cName(c))+'</b>: '+esc(o.r!=null&&CMODE!=='miles'?pct(o.r):'HK$'+o.m+' a mile')+' in '+esc(o.cc.map(x=>CCN[x]||x).join(', '))+(o.cap?', up to HK$'+fmt(o.cap)+' '+PERW[o.per||'month']:'')+'</li>')}
   return out.length?'<div class="cvcc"><p><b>Better in some countries</b></p><ul>'+out.join('')+'</ul></div>':''}
 /* airport lounges: every card with a lounge benefit, ranked by how many people you can bring free */
-function loungeRow(L,i,mine){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
-  const nm=cs.length>1&&!mine?cs.map(cName).join(' or '):cName(c);
+function loungeRow(L,i){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
+  const nm=cs.filter(x=>CSEL.has(x.id)).map(cName).join(' and ')||cName(c);
   const big=L.g?(L.sh?'Up to '+L.g+' guest'+(L.g===1?'':'s'):L.g+' guest'+(L.g===1?'':'s')+' free'):'Guests pay',sub=L.g?(L.sh?'using your visits':'each visit'):'just you free';
   const src=(L.src||[]).map(x=>'<a href="'+esc(x[0])+'" target="_blank" rel="noopener">'+esc(x[1])+'</a>').join(' · ');
-  return '<div class="lgr'+(i===0?' top':'')+'"><span class="lgn" aria-hidden="true">'+(i+1)+'</span><div><div class="lgt">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<span>'+esc(nm)+(mine?' <i class="lgmine">Yours</i>':'')+'</span></div></div><div class="lgg">'+esc(big)+'<small>'+esc(sub)+'</small></div>'+
+  return '<div class="lgr'+(i===0?' top':'')+'"><span class="lgn" aria-hidden="true">'+(i+1)+'</span><div><div class="lgt">'+(CARDIMG[c.id]?cimg(c,1):cbadge(c.b))+'<span>'+esc(nm)+'</span></div></div><div class="lgg">'+esc(big)+'<small>'+esc(sub)+'</small></div>'+
    '<p class="cvc"><b>'+esc(L.prog)+'</b> · '+esc(L.visits)+(L.end&&L.end<'2099'?' · ends '+esc(dstr(L.end)):'')+'</p><p class="cvc">'+esc(L.cond)+(src?' · '+src:'')+'</p></div>'}
-let LGOPEN=null;
 function renderLounges(){const box=$('cvLounge');if(!box||typeof LOUNGE==='undefined')return;const t=hkDay();
-  const live=LOUNGE.filter(L=>!L.end||L.end>=t).sort((p,q)=>q.g-p.g||(p.sh?1:0)-(q.sh?1:0)||q.v-p.v);
-  const mine=live.filter(L=>L.ids.some(id=>CSEL.has(id))),rest=live.filter(L=>!mine.includes(L));
-  box.innerHTML='<section class="cvlg" aria-labelledby="lgH"><h2 id="lgH">Airport lounges</h2><p class="cvsub">Cards that get you into airport lounges, ranked by how many people you can bring in free. Where a guest uses one of your own passes or visits, it says so. Checked on '+esc(LOUNGE_ASOF)+' on the banks’ and lounges’ own pages, unless a source says otherwise.</p>'+
-   '<h3>Your cards</h3>'+(mine.length?mine.map((L,i)=>loungeRow(L,i,1)).join(''):'<p class="note" style="margin:0">'+(CSEL.size?'None of the cards you ticked comes with free lounge visits.':'Tick your cards above to see which of them get you into lounges.')+'</p>')+
-   '<details class="more" id="lgMore"'+((LGOPEN===null?!mine.length:LGOPEN)?' open':'')+'><summary>Other cards in Miles Ahead ('+rest.length+')</summary>'+rest.map((L,i)=>loungeRow(L,i,0)).join('')+'<p class="note">'+esc(LOUNGE_MORE)+'</p></details></section>'}
+  if(!CSEL.size){box.innerHTML='';return}
+  const mine=LOUNGE.filter(L=>(!L.end||L.end>=t)&&L.ids.some(id=>CSEL.has(id))).sort((p,q)=>q.g-p.g||(p.sh?1:0)-(q.sh?1:0)||q.v-p.v);
+  box.innerHTML='<section class="cvlg" aria-labelledby="lgH"><h2 id="lgH">Airport lounges</h2><p class="cvsub">Which of the cards you ticked get you into airport lounges, ranked by how many guests you can bring in free. Where a guest uses one of your own passes or visits, it says so. Checked on '+esc(LOUNGE_ASOF)+' on the banks’ and lounges’ own pages, unless a source says otherwise.</p>'+
+   (mine.length?mine.map((L,i)=>loungeRow(L,i)).join(''):'<p class="note" style="margin:0">None of the cards you ticked comes with free lounge visits.</p>')+'</section>'}
 /* Citi Global Wallet promotion: which phase is on and the next one */
 function gwBlock(){if(typeof CITIGW==='undefined')return '';const t=hkDay(),G=CITIGW,ph=G.phases,last=ph[ph.length-1][1];if(last<t)return '';
   const cur=ph.findIndex(p=>p[0]<=t&&t<=p[1]),nx=ph.findIndex(p=>p[0]>t),fd=p=>dstr(p[0])+' to '+dstr(p[1]);
@@ -1513,7 +1510,6 @@ $('cardsView').addEventListener('click',e=>{const ch=e.target.closest('[data-car
   const m=e.target.closest('[data-cm]');if(m){CMODE=m.dataset.cm;ls.set('miles-ahead-cmode',CMODE);renderCardsView();return}
   const a=e.target.closest('a[href="#plan"]');if(a){e.preventDefault();location.hash='';route();$('plan').scrollIntoView({block:'start'})}});
 $('cvFind').addEventListener('input',e=>{CFIND=e.target.value;renderCardsView()});
-$('cvLounge').addEventListener('toggle',e=>{if(e.target.id==='lgMore')LGOPEN=e.target.open},true);
 $('cvCty').addEventListener('change',e=>{const v=e.target.value;CCTRY=v==='__trip'?null:v;renderCardsView()});
 /* two pages in one: #cards shows the card page, anything else the trip planner */
 let VIEW=null;

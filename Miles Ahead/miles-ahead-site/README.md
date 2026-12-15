@@ -11,7 +11,7 @@ A static copy of the Miles Ahead page, ready for Netlify. No build step.
   - Credit cards: `CARDS`, `CARDS_ASOF`, `CSRC`, `BANKS2`, `EEA`
   - Cash on top of award flights: `HKFEE`, `FEE_ASOF`, `CXFUEL`, `UOFUEL`, `UOFUEL_X`
   - Cathay's award alert list: `ALERT0`
-  - Airport lounge access by card: `LOUNGE`, `LOUNGE_ASOF`, `LOUNGE_MORE`
+  - Airport lounge access by card: `LOUNGE`, `LOUNGE_ASOF`
   - Citi Global Wallet promotion phases: `CITIGW`
 - `data/seats.json`: seat counts from the weekly seat check (empty for now).
 - `map/*.json`: country outlines for the shop map.

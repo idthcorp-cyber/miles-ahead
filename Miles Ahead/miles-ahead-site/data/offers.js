@@ -362,7 +362,6 @@ const LOUNGE=[
  {ids:['wewa'],g:0,v:3,prog:'Airport lounges',visits:'3 a year',cond:'Comparison site figure. PrimeCredit’s own terms weren’t found, so check guests and conditions with them.',src:[['https://www.moneyhero.com.hk/en/credit-card/products/wewa-unionpay-diamond-card','MoneyHero']]},
  {ids:['dsb_ua'],g:0,v:4,prog:'United Club, and DragonPass lounges at a member price',visits:'1 United Club pass after each quarter you spend HK$40,000',cond:'DragonPass lounges cost US$32 a person through the Mastercard Travel Pass app.',src:[['https://dahsing.com/html/en/credit_card/card_products/co_brand/mileage_plus_card.html','Dah Sing']]}
 ];
-const LOUNGE_MORE='Plaza Premium also lists the Fubon Visa Infinite and CNCBI Jewel World Elite Mastercard for its Hong Kong lounges, but the banks’ own visit and guest terms weren’t found. UnionPay’s 2 shareable visits for other UnionPay Diamond cards needed spending by 10 Dec 2026, so it’s closed to new cardholders.';
 
 /* Citibank Global Wallet promotion, read on Citi's Global Wallet page on 15 Dec 2026 */
 const CITIGW={asof:'15 Dec 2026',name:'Winter Citibank Global Wallet Foreign Currency Spending Offer',
