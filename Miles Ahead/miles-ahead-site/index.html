@@ -430,6 +430,8 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
 .cvdet>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px;list-style:none;display:inline-block;padding:4px 0;min-height:28px}
 .cvdet>summary::-webkit-details-marker{display:none}
 .cvdet>summary::after{content:' ›'}
+.cvmore{margin-top:6px}.cvmore>summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:14px;list-style:none;padding:6px 0;min-height:32px}.cvmore>summary::-webkit-details-marker{display:none}.cvmore>summary::after{content:' ›'}.cvmore[open]>summary::after{content:' ‹'}
+.cvmore .cvlad{counter-reset:cv 6}.cvmore .cvlad>li:first-child::before{background:var(--plane);color:var(--mute)}
 .cvdet[open]>summary::after{content:' ‹'}
 .cvdet p{margin:2px 0 4px;line-height:1.5}
 .cvlad>li+li{margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)}
@@ -1524,7 +1526,7 @@ function promoBlock(){if(typeof NETPROMO==='undefined'||!CSEL.size)return '';con
     if(best)rows.push({P,c:best.c,v:best.v,cs:ok})}
   const anyNet=nets.some(x=>x.k&&(x.k.n==='visa'||x.k.n==='mc'));
   return '<article class="cvcat"><h3>Visa and Mastercard offers</h3><p class="cvsub">Travel offers your cards can use, most useful first.</p>'+
-   (rows.length?'<ol class="cvlad">'+rows.map(promoLi).join('')+'</ol>':'<p class="note">'+(anyNet?'No current offer fits your cards’ tier.':'None of your ticked cards is a Visa or Mastercard I can match.')+'</p>')+
+   (rows.length?'<ol class="cvlad">'+rows.slice(0,6).map(promoLi).join('')+'</ol>'+(rows.length>6?'<details class="cvmore"><summary>'+(rows.length-6)+' more offer'+(rows.length>7?'s':'')+'</summary><ol class="cvlad" start="7">'+rows.slice(6).map(promoLi).join('')+'</ol></details>':''):'<p class="note">'+(anyNet?'No current offer fits your cards’ tier.':'None of your ticked cards is a Visa or Mastercard I can match.')+'</p>')+
    '<p class="cvtip">From Visa’s and Mastercard’s Hong Kong offer pages, checked '+esc(NETPROMO_ASOF)+'.'+(unk.length?' Not matched, as the card name doesn’t show Visa or Mastercard: '+unk.map(c=>esc(cName(c))).join(', ')+'.':'')+'</p></article>'}
 function loungeRow(L,i){const t=hkDay(),cs=L.ids.map(id=>CBY[id]).filter(Boolean),c=cs.find(x=>CSEL.has(x.id))||cs[0];if(!c)return '';
   const nm=cs.filter(x=>CSEL.has(x.id)).map(cName).join(' and ')||cName(c);
