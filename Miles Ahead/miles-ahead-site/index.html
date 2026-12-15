@@ -27,6 +27,7 @@ p{margin:0}
 .lede{color:var(--mute);max-width:62ch;margin-top:8px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px}
 .status{font-size:15px;color:var(--mute)}
+.savebox{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .hero{background:var(--plane)}
 header.band{background:var(--bg);padding-bottom:8px}
 .hero.lead{background:var(--bg);border-bottom:1px solid var(--rule);padding-top:clamp(16px,2.5vw,32px)}
@@ -446,7 +447,7 @@ body.cv-on>.stepbar,body.cv-on>section,body.cv-on>footer{display:none}
     <h1>Miles Ahead</h1>
     <p class="lede" id="lede">Your miles, where they can take you, and when there are seats.</p>
   </div>
-  <p class="status" id="status">Loading…</p>
+  <div class="savebox"><p class="status" id="status">Loading…</p><button type="button" class="ghost mini" id="resetAll">Reset</button></div>
 </div>
 <nav class="vtabs" aria-label="Pages"><div class="wrap"><a class="vtab" href="#" data-view="plan">Plan a trip</a><a class="vtab" href="#cards" data-view="cards">Which card to use</a></div></nav>
 </header>
@@ -1553,6 +1554,13 @@ function setStatus(){
   $('status').textContent=S.mode==='db'?'Saved to your account · private to you':S.mode==='local'?'Saved on this device only':'Loading…';
   const n=$('permNote');n.hidden=S.canWrite;n.textContent='Your points can’t be saved here right now.';
 }
+
+$('resetAll').addEventListener('click',async()=>{
+  if(!confirm('Reset everything? This clears your miles, points, trip and ticked cards.'))return;
+  clearTimeout(saveT);saveT=null;S.canWrite=false;
+  ['miles-ahead-me','miles-ahead-plan','miles-ahead-cards','miles-ahead-cmode','family-miles-v1','family-miles-me','family-miles-promo-view'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  if(S.mode==='db'&&S.db&&S.uid){const c=S.db.collection('data/users/'+S.uid),t=new Date().toISOString();try{await Promise.all([c.doc('miles').set({pts:{},sel:[],updatedAt:t}),c.doc('cards').set({ids:[],updatedAt:t})])}catch(e){}}
+  location.replace(location.pathname+location.search)});
 
 function readMe(x){x=x&&typeof x==='object'?x:{};return {id:'me',pts:typeof x.pts==='object'&&x.pts?x.pts:{},sel:Array.isArray(x.sel)?x.sel.filter(v=>typeof v==='string'):undefined,updatedAt:typeof x.updatedAt==='string'?x.updatedAt:''}}
 function oldLocal(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}'),L=Array.isArray(d.members)?d.members:[],id=ls.get(ME);return L.find(m=>m.id===id)||(L.length===1?L[0]:null)}catch(e){return null}}
