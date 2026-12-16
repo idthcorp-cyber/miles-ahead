@@ -1552,7 +1552,7 @@ function renderCardsView(){const box=$('cvRes');if(!box)return;
   const tl=PL.target?(PL.pick&&APX[PL.pick]?APX[PL.pick].city:PL.target.label):'';
   const pin='<span class="cvpin" aria-hidden="true"></span> ',more=' <a href="#plan">Plan this trip</a>';
   $('cvTrip').innerHTML='<p class="cvtrip">'+(tc?pin+'Your trip: <b>'+esc(tl)+', '+esc(CCN[tc]||tc)+'</b>. Cards for '+esc(theC(tc))+' first.'+more:PL.target&&PL.target.type!=='any'?pin+'Your trip: <b>'+esc(tl)+'</b>. Pick one country to see its best cards.'+more:pin+'No trip yet. Type where you’re going. It’s shared with Plan a trip.')+'</p>';
-  const KL={student:'Student',uni:'University',debit:'Debit',cobrand:'Co-brand',business:'Business'},fq=CFIND.trim().toLowerCase(),fm=c=>!fq||(bankOf(c.b)[1]+' '+(bankOf(c.b)[4]||'')+' '+c.n+' '+(KL[c.k]||'')).toLowerCase().includes(fq);
+  const KL={student:'Student',uni:'University',debit:'Debit',cobrand:'Co-brand',business:'Business'},fq=CFIND.trim().toLowerCase(),fm=c=>{if(!fq)return true;const h=(bankOf(c.b)[1]+' '+(bankOf(c.b)[4]||'')+' '+c.n+' '+(KL[c.k]||'')).toLowerCase();return fq.split(/\s+/).every(w=>h.includes(w))};
   $('cvBanks').innerHTML=BANKS2.map(b=>{const all=CARDS.filter(c=>c.b===b[0]);if(!all.length)return '';
     let top=CTOP.map(id=>CBY[id]).filter(c=>c&&c.b===b[0]);for(const c of all)if(top.length<3&&!top.includes(c))top.push(c);
     const rest=all.filter(c=>!top.includes(c)),open=!!fq||CMORE.has(b[0])||rest.some(c=>CSEL.has(c.id));
