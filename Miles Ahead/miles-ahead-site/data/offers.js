@@ -230,6 +230,8 @@ const CARDS=[
    {c:'dine',promo:1,r:5,cap:10000,per:'month',min:4000,reg:1,start:'2025-04-01',end:'2026-12-31',share:'beaw',note:'Register in BEA Mall.',s:'bea_w'},{c:'over',promo:1,r:5,cap:10000,per:'month',min:4000,reg:1,start:'2025-04-01',end:'2026-12-31',not:EEA,share:'beaw',note:'Nothing in Europe’s EEA countries.',s:'bea_w'}]},
  {id:'bea_cupd',b:'bea',n:'UnionPay Dual Currency Diamond',base:{r:0.4},e:[{c:'over',r:4,capu:1,note:'Foreign currency spending; 4.8% in RMB.',s:'p_bea'},{c:'online',r:4,capu:1,note:'Online in a foreign currency.',s:'p_bea'}]},
  {id:'bea_jcb',b:'bea',n:'JCB Platinum',base:{r:0.4},e:[]},
+ {id:'bea_platm',b:'bea',n:'PLATINUM Mastercard',base:{r:0.4},e:[],note:'1 point per HK$1. Also issued as a Visa.'},
+ {id:'bea_platv',b:'bea',n:'Visa PLATINUM',base:{r:0.4},e:[],note:'1 point per HK$1. Also issued as a Mastercard.'},
  {id:'bea_sgw',b:'bea',n:'SupremeGold World Mastercard',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'For BEA SupremeGold banking customers.'},
  {id:'bea_aia',b:'bea',n:'AIA Credit Card',k:'cobrand',base:{},e:[],nr:'its points rate isn’t published by the comparison sites',note:'Co-branded with AIA.'},
  {id:'bea_vs',b:'bea',n:'Visa Signature',base:{},e:[],nr:'its points rate isn’t published by the comparison sites'},
