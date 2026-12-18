@@ -9,6 +9,7 @@ A static copy of the Miles Ahead page, ready for Netlify. No build step.
   - Promotions: `PR`, `YE`, `CX`, `YE_SRC`, `LOCAL`, `MERCH`
   - Conversion fees: `FEE`
   - Credit cards: `CARDS`, `CARDS_ASOF`, `CSRC`, `BANKS2`, `EEA`
+  - Cards where you choose a bonus category (HSBC Red Hot Rewards, WeWa): `CHOICE`. A card names its set with `ch`; an offer with `pk` counts only while that option is chosen, one with `pkn` only while it isn't, and `pool` marks a limit shared across a customer's cards.
   - Cash on top of award flights: `HKFEE`, `FEE_ASOF`, `CXFUEL`, `UOFUEL`, `UOFUEL_X`
   - Cathay's award alert list: `ALERT0`
   - Airport lounge access by card: `LOUNGE`, `LOUNGE_ASOF`
